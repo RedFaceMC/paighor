@@ -1279,9 +1279,9 @@ function drawMinimap() {
   mctx.fill();
   mctx.fillStyle = '#ffffff';
   mctx.beginPath();
-  mctx.moveTo(0, 6);
-  mctx.lineTo(-4, -4);
-  mctx.lineTo(4, -4);
+  mctx.moveTo(0, -6);
+  mctx.lineTo(-4, 4);
+  mctx.lineTo(4, 4);
   mctx.closePath();
   mctx.fill();
   mctx.restore();
@@ -1543,7 +1543,7 @@ function drawMapTo(ctx, cv) {
   // player arrow + view cone
   ctx.save();
   ctx.translate(px, pz);
-  ctx.rotate(-heading);
+  ctx.rotate(Math.PI - heading);
   const cone = ctx.createRadialGradient(0, 0, 3, 0, 0, 120);
   cone.addColorStop(0, 'rgba(255,255,255,0.24)');
   cone.addColorStop(1, 'rgba(255,255,255,0)');
@@ -1557,10 +1557,10 @@ function drawMapTo(ctx, cv) {
   ctx.strokeStyle = 'rgba(0,0,0,0.55)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(0, 14);
-  ctx.lineTo(-9, -9);
-  ctx.lineTo(0, -4);
-  ctx.lineTo(9, -9);
+  ctx.moveTo(0, -14);
+  ctx.lineTo(-9, 9);
+  ctx.lineTo(0, 4);
+  ctx.lineTo(9, 9);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
