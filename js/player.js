@@ -39,6 +39,7 @@ const foot = { x: 0, z: 0, heading: 0, walk: 0, moving: false };
 
 const camLookSmooth = new THREE.Vector3(0, 1, 0);
 let camShake = 0;
+let camShakeTime = 0;
 
 /* ------------------------------------------------------------
    init
@@ -635,8 +636,13 @@ function updateCamera(dt) {
     const fwdX = Math.sin(pc.heading);
     const fwdZ = Math.cos(pc.heading);
     const spd = Math.abs(pc.speed);
-    const dist = spec.camDist + spd * 0.06;
-    const height = spec.camH + spd * 0.012;
+    // aspect-aware pullback: narrow/portrait screens see less sideways,
+    // so ease back + up a touch to keep the whole car in frame
+    const aspect = clamp(camera.aspect || 1, 0.4, 3);
+    const narrow = clamp((1.45 - aspect) / 0.45, 0, 1);
+    const speedT = clamp(spd / spec.max, 0, 1.6);
+    const dist = (spec.camDist + spd * 0.06) * (1 + narrow * 0.28);
+    const height = spec.camH + spd * 0.012 + narrow * 0.55;
 
     const desired = new THREE.Vector3(
       pc.x - fwdX * dist,
@@ -645,6 +651,8 @@ function updateCamera(dt) {
     );
     camera.position.lerp(desired, 1 - Math.exp(-5.5 * dt));
 
+    // keep the car itself in frame at the bottom of the view,
+    // looking slightly ahead down the road
     const look = new THREE.Vector3(
       pc.x + fwdX * 6.5,
       1.25,
@@ -652,7 +660,7 @@ function updateCamera(dt) {
     );
     camLookSmooth.lerp(look, 1 - Math.exp(-9 * dt));
 
-    const targetFov = 58 + clamp(spd / spec.max, 0, 1.6) * 11;
+    const targetFov = 58 + speedT * 11 + narrow * 8;
     camera.fov = damp(camera.fov, targetFov, 3.2, dt);
     camera.updateProjectionMatrix();
   } else {
@@ -679,10 +687,18 @@ function updateCamera(dt) {
   camera.lookAt(camLookSmooth);
 
   if (camShake > 0.01) {
-    camera.position.x += rand(-1, 1) * camShake * 0.35;
-    camera.position.y += rand(-1, 1) * camShake * 0.22;
-    camera.position.z += rand(-1, 1) * camShake * 0.35;
+    // smooth trauma shake: summed sines under a decaying amount,
+    // not per-frame random buzz. Trauma-scaled (shake = amount^2).
+    camShakeTime += dt * 30;
+    const reduceMotion =
+      typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const strength = reduceMotion ? 0.3 : 1;
+    const shake = camShake * camShake * strength;
+    camera.position.x += Math.sin(camShakeTime * 1.7) * shake * 0.32;
+    camera.position.y += Math.sin(camShakeTime * 2.3) * shake * 0.2;
+    camera.position.z += Math.sin(camShakeTime * 1.1) * shake * 0.32;
     camShake = Math.max(0, camShake - dt * 2.4);
+    if (camShake <= 0.01) camShakeTime = 0;
   }
 }
 

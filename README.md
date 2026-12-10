@@ -102,8 +102,16 @@ legend. Progress saves automatically after each story stage
   corrupt, and saves from a newer build are refused instead of applied.
   Free-roam mode is available from the title and ending screens.
 - Phone polish: notch-safe HUD insets, 74px touch pads, a radial-deadzone
-  joystick with a soft response curve, compact HUD at 380px wide and
-  adaptive render resolution that trades pixels to hold the frame rate.
+  joystick with a soft response curve, compact HUD at 380px wide,
+  adaptive render resolution that trades pixels to hold the frame rate,
+  fullscreen button and `prefers-reduced-motion`-aware camera shake.
+- Camera/game-feel polish (from `camera-systems`, `game-feel`,
+  `performance-optimization`, `game-ui-ux`, `save-systems`,
+  `input-systems`, `procedural-gen`, `level-design`, `audio-design`
+  and `threejs-*` skills): speed + aspect-aware pullback keeps the
+  whole car in frame on portrait/landscape, smooth trauma shake instead
+  of per-frame random, FOV widens with speed, FULLSCREEN control,
+  `orientationchange` + `resize` re-fit, backup + corrupt-save recovery.
 - Landscape full-screen mode: the game renders in a fixed 1980x1020
   coordinate space (horizontal aspect) and is scaled to cover the
   window, so the HUD, minimap, pause menu and atlas all stay in a
