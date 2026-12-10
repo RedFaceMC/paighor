@@ -27,11 +27,12 @@ let H = window.innerHeight;
 function onResize() {
   W = window.innerWidth;
   H = window.innerHeight;
-  renderer.setSize(W, H, false);
+  renderer.setSize(W, H);
   camera.aspect = W / H;
   camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', onResize);
 onResize();
 
 /* ---------- constants ---------- */

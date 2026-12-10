@@ -8,8 +8,11 @@
 <style>
 html, body {
   margin: 0;
-  height: 100%;
+  padding: 0;
   overflow: hidden;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
   background: #05070b;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-user-select: none;
@@ -18,21 +21,19 @@ html, body {
   overscroll-behavior: none;
 }
 
-#game { display: block; width: 100%; height: 100%; touch-action: none; }
-
-/* fixed game coordinate space: 1980x1020 (landscape) */
-#gameRoot {
-  width: 1980px;
-  height: 1020px;
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
+#game {
+  display: block;
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  touch-action: none;
 }
 
 /* ---------- HUD ---------- */
 #hud {
-  position: absolute;
+  position: fixed;
   inset: 0;
   pointer-events: none;
   color: #f2f6fc;
@@ -187,7 +188,7 @@ html, body {
 body.touch #touch { display: block; }
 
 #stick {
-  position: absolute;
+  position: fixed;
   left: 24px;
   bottom: 24px;
   width: 132px;
@@ -211,7 +212,7 @@ body.touch #touch { display: block; }
 }
 
 #pads {
-  position: absolute;
+  position: fixed;
   right: 20px;
   bottom: 24px;
   display: grid;
@@ -250,7 +251,7 @@ body.touch #prompt { bottom: 216px; }
 
 /* ---------- overlay ---------- */
 #overlay {
-  position: absolute;
+  position: fixed;
   inset: 0;
   display: flex;
   align-items: center;
@@ -421,7 +422,7 @@ body.touch #prompt { bottom: 216px; }
 
 /* ---------- full city map ---------- */
 #bigmap {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 12;
   display: flex;
@@ -660,6 +661,24 @@ body.touch #prompt { bottom: 216px; }
   align-items: center;
   gap: 8px;
 }
+
+#fsBtn {
+  position: absolute;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  z-index: 5;
+  font: 800 9px/1 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  color: #dfe8f4;
+  background: rgba(8, 14, 22, 0.85);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.18));
+  border-radius: 999px;
+  padding: 6px 10px;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#fsBtn:active { background: rgba(60, 70, 90, 0.9); }
 
 #minimap {
   position: static;
@@ -1503,7 +1522,6 @@ body.touch #prompt { bottom: calc(216px + env(safe-area-inset-bottom, 0px)); }
     JavaScript is disabled in this preview, so PAIGHOR cannot start. Open the file in a normal browser tab.
   </div>
 </noscript>
-<div id="gameRoot">
 <canvas id="game"></canvas>
 
 <div id="hud">
@@ -1528,6 +1546,7 @@ body.touch #prompt { bottom: calc(216px + env(safe-area-inset-bottom, 0px)); }
     <canvas id="minimap" width="184" height="184"></canvas>
     <div id="clock"></div>
   </div>
+  <div id="fsBtn" class="hud-btn">FULL</div>
 
   <div id="vehicleTag">SUZUKI MEHRAN</div>
   <div id="speedo">
@@ -1596,7 +1615,6 @@ body.touch #prompt { bottom: calc(216px + env(safe-area-inset-bottom, 0px)); }
   </div>
 </div>
 
-</div>
 <script>
   function showBootError(msg) {
     var o = document.getElementById('overlay');
@@ -1674,31 +1692,19 @@ scene.fog = new THREE.Fog(0xa9c0d4, 180, 850);
 
 const clock = new THREE.Clock();
 
-// fixed game coordinate space: 1980x1020 (landscape)
-const BASE_W = 1980;
-const BASE_H = 1020;
-let W = BASE_W;
-let H = BASE_H;
+let W = window.innerWidth;
+let H = window.innerHeight;
 
 function onResize() {
-  // the game root is scaled (cover) to fit the window;
-  // the renderer always renders at the fixed base resolution
-  renderer.setSize(BASE_W, BASE_H, false);
-  camera.aspect = BASE_W / BASE_H;
+  W = window.innerWidth;
+  H = window.innerHeight;
+  renderer.setSize(W, H);
+  camera.aspect = W / H;
   camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', onResize);
 onResize();
-
-// scale the fixed game root to cover the window (full screen, horizontal)
-function fitGameRoot() {
-  const root = document.getElementById('gameRoot');
-  if (!root) return;
-  const s = Math.max(window.innerWidth / BASE_W, window.innerHeight / BASE_H);
-  root.style.transform = 'scale(' + s + ')';
-}
-window.addEventListener('resize', fitGameRoot);
-fitGameRoot();
 
 /* ---------- constants ---------- */
 const GRID = 12;               // blocks per side
@@ -5942,6 +5948,15 @@ const elPrompt = document.getElementById('prompt');
 const elSpeed = document.getElementById('speed');
 const elGear = document.getElementById('gear');
 const elHint = document.getElementById('hint');
+const btnFs = document.getElementById('fsBtn');
+if (btnFs) {
+  btnFs.addEventListener('click', () => {
+    if (document.documentElement.requestFullscreen) {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    }
+  });
+}
 const btnExit = document.getElementById('btnExit');
 const btnMap = document.getElementById('btnMap');
 const minimap = document.getElementById('minimap');

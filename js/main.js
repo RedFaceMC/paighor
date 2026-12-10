@@ -121,6 +121,15 @@ const elPrompt = document.getElementById('prompt');
 const elSpeed = document.getElementById('speed');
 const elGear = document.getElementById('gear');
 const elHint = document.getElementById('hint');
+const btnFs = document.getElementById('fsBtn');
+if (btnFs) {
+  btnFs.addEventListener('click', () => {
+    if (document.documentElement.requestFullscreen) {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    }
+  });
+}
 const btnExit = document.getElementById('btnExit');
 const btnMap = document.getElementById('btnMap');
 const minimap = document.getElementById('minimap');

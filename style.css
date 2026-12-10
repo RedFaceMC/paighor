@@ -1,7 +1,10 @@
 html, body {
   margin: 0;
-  height: 100%;
+  padding: 0;
   overflow: hidden;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
   background: #05070b;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-user-select: none;
@@ -10,7 +13,15 @@ html, body {
   overscroll-behavior: none;
 }
 
-#game { display: block; width: 100%; height: 100%; touch-action: none; }
+#game {
+  display: block;
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  touch-action: none;
+}
 
 /* ---------- HUD ---------- */
 #hud {
@@ -642,6 +653,24 @@ body.touch #prompt { bottom: 216px; }
   align-items: center;
   gap: 8px;
 }
+
+#fsBtn {
+  position: absolute;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  z-index: 5;
+  font: 800 9px/1 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  color: #dfe8f4;
+  background: rgba(8, 14, 22, 0.85);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.18));
+  border-radius: 999px;
+  padding: 6px 10px;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#fsBtn:active { background: rgba(60, 70, 90, 0.9); }
 
 #minimap {
   position: static;
