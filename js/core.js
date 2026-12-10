@@ -21,31 +21,18 @@ scene.fog = new THREE.Fog(0xa9c0d4, 180, 850);
 
 const clock = new THREE.Clock();
 
-// fixed game coordinate space: 1980x1020 (landscape)
-const BASE_W = 1980;
-const BASE_H = 1020;
-let W = BASE_W;
-let H = BASE_H;
+let W = window.innerWidth;
+let H = window.innerHeight;
 
 function onResize() {
-  // the game root is scaled (cover) to fit the window;
-  // the renderer always renders at the fixed base resolution
-  renderer.setSize(BASE_W, BASE_H, false);
-  camera.aspect = BASE_W / BASE_H;
+  W = window.innerWidth;
+  H = window.innerHeight;
+  renderer.setSize(W, H, false);
+  camera.aspect = W / H;
   camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', onResize);
 onResize();
-
-// scale the fixed game root to cover the window (full screen, horizontal)
-function fitGameRoot() {
-  const root = document.getElementById('gameRoot');
-  if (!root) return;
-  const s = Math.max(window.innerWidth / BASE_W, window.innerHeight / BASE_H);
-  root.style.transform = 'scale(' + s + ')';
-}
-window.addEventListener('resize', fitGameRoot);
-fitGameRoot();
 
 /* ---------- constants ---------- */
 const GRID = 12;               // blocks per side

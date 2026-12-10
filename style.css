@@ -12,19 +12,9 @@ html, body {
 
 #game { display: block; width: 100%; height: 100%; touch-action: none; }
 
-/* fixed game coordinate space: 1980x1020 (landscape) */
-#gameRoot {
-  width: 1980px;
-  height: 1020px;
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
-}
-
 /* ---------- HUD ---------- */
 #hud {
-  position: absolute;
+  position: fixed;
   inset: 0;
   pointer-events: none;
   color: #f2f6fc;
@@ -179,7 +169,7 @@ html, body {
 body.touch #touch { display: block; }
 
 #stick {
-  position: absolute;
+  position: fixed;
   left: 24px;
   bottom: 24px;
   width: 132px;
@@ -203,7 +193,7 @@ body.touch #touch { display: block; }
 }
 
 #pads {
-  position: absolute;
+  position: fixed;
   right: 20px;
   bottom: 24px;
   display: grid;
@@ -242,7 +232,7 @@ body.touch #prompt { bottom: 216px; }
 
 /* ---------- overlay ---------- */
 #overlay {
-  position: absolute;
+  position: fixed;
   inset: 0;
   display: flex;
   align-items: center;
@@ -413,7 +403,7 @@ body.touch #prompt { bottom: 216px; }
 
 /* ---------- full city map ---------- */
 #bigmap {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 12;
   display: flex;
