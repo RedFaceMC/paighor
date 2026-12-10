@@ -1604,6 +1604,8 @@ function buildPeds() {
     let wait = rand(0, 2.6);
     if (roll < 0.12) {
       kind = 'kid'; pscale = rand(0.68, 0.8); speed = rand(1.0, 1.7);
+    } else if (roll < 0.18) {
+      kind = 'elder'; pscale = rand(0.92, 1.02); speed = rand(0.6, 1.0); wait = rand(4, 12);
     } else if (roll < 0.3) {
       kind = 'stander'; wait = rand(4, 12); speed = rand(0.9, 1.4);
     } else if (roll < 0.4) {

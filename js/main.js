@@ -22,6 +22,19 @@ let touchUI = false;
 let storyShownFor = '';
 let storyEndingShown = false;
 let pendingTravel = null;
+let wpnWheelOpen = false;
+let socialWheelOpen = false;
+let phoneOpen = false;
+let powerCut = false;          // cultural stealth: load-shedding darkness
+let vehicleDriveBySide = 0;    // in-vehicle: -1 left window, 0 forward, +1 right window
+let vehicleDuck = false;       // in-vehicle: duck below dashboard
+let radioStation = 0;          // in-vehicle local radio
+
+const RADIO_STATIONS = [
+  { id: 'folk', name: 'Dolphin FM', genre: 'regional folk · khyal / mushaira', tracks: ['Khyal Dhaira', 'Pashto Folk', 'Kashmiri Sufi', 'Lok Geet'] },
+  { id: 'fusion', name: 'Vigo Beats', genre: 'fusion tracks', tracks: ['Bazaar Groove', 'Mehran Drift', 'Manshra Rain', 'Punjabi Trap'] },
+  { id: 'news', name: 'Safe City Radio', genre: 'breaking news alerts', tracks: ['Traffic bulletin', 'Weather update', 'City alert', 'Court reports'] }
+];
 
 const SAVE_KEY = 'paighor_save_v2';
 const SAVE_BAK = 'paighor_save_v2_bak';
@@ -396,7 +409,20 @@ function resetStoryProgress() {
    ============================================================ */
 
 function addWanted(n) {
-  wanted = clamp(wanted + n, 0, 5);
+  let amount = n;
+  // blend into dense bazaar crowds on foot: heat rises slower
+  if (mode === 'foot' && n > 0 && typeof peds !== 'undefined' && peds) {
+    const pp = playerPosition();
+    let near = 0;
+    for (const ped of peds) {
+      if (ped.dead) continue;
+      const dx = ped.x - pp.x, dz = ped.z - pp.z;
+      if (dx * dx + dz * dz < 144) near++;
+      if (near >= 4) break;
+    }
+    if (near >= 4) amount *= 0.55;
+  }
+  wanted = clamp(wanted + amount, 0, 5);
   wantedT = 14;
 }
 
@@ -407,8 +433,17 @@ function updateWanted(dt) {
   if (wanted < 0.04) wanted = 0;
 }
 
+function wantedTier(level) {
+  if (level >= 4.5) return { name: 'Elite Force 4x4 + Tactical Units', kind: 'elite4x4', speedMul: 1.18 };
+  if (level >= 3.5) return { name: 'Elite Force Tactical', kind: 'elite', speedMul: 1.14 };
+  if (level >= 2.5) return { name: 'Eagle Patrol', kind: 'eagle', speedMul: 1.25 };
+  if (level >= 1.5) return { name: 'Dolphin Patrol', kind: 'dolphin', speedMul: 1.2 };
+  return { name: 'Traffic Wardens', kind: 'warden', speedMul: 0.78 };
+}
+
 function spawnPolice() {
   const p = playerPosition();
+  const tier = wantedTier(wanted);
   let pos = null;
   for (let n = 0; n < 40; n++) {
     const cand = randomRoadPoint(0);
@@ -426,14 +461,15 @@ function spawnPolice() {
 
   policeCars.push({
     mesh, x: pos.x, z: pos.z, heading,
-    speed: 0, flash: rand(0, 10), leave: 0
+    speed: 0, flash: rand(0, 10), leave: 0,
+    unit: tier.kind, tierName: tier.name, speedMul: tier.speedMul
   });
   beep(520, 0.12, 0.03, 'square');
 }
 
 function updatePolice(dt) {
   const p = playerPosition();
-  const targetCount = Math.min(4, Math.ceil(wanted / 1.1));
+  const targetCount = wanted <= 0 ? 0 : Math.max(1, Math.min(4, Math.ceil(wanted / 1.1)));
 
   if (wanted >= 0.9 && policeCars.length < targetCount) {
     copTimer -= dt;
@@ -454,7 +490,7 @@ function updatePolice(dt) {
     while (diff < -Math.PI) diff += Math.PI * 2;
     c.heading += clamp(diff, -2.4 * dt, 2.4 * dt);
 
-    const targetSpeed = d > 20 ? 25 : 9;
+    const targetSpeed = (d > 20 ? 25 : 9) * (c.speedMul || wantedTier(wanted).speedMul || 1);
     c.speed = damp(c.speed, wanted <= 0 ? 0 : targetSpeed, 2.2, dt);
 
     c.x += Math.sin(c.heading) * c.speed * dt;
@@ -672,6 +708,14 @@ function updateTraffic(dt) {
    pedestrians — sidewalk walking, road crossing, panic, legs
    ============================================================ */
 
+function dailyRoutine() {
+  // time-of-day schedules
+  if (hours >= 5 && hours < 9.5) return 'nashta';      // morning dhaba / nashta crowds
+  if (hours >= 11.5 && hours < 17) return 'bazaar';     // heavy afternoon bazaar
+  if (hours >= 19.5 || hours < 4) return 'chai';        // late-night chai stalls
+  return 'normal';
+}
+
 function nextPedTarget(p) {
   // 45% of trips are a proper road crossing
   if (Math.random() < 0.45) {
@@ -762,10 +806,18 @@ function updatePeds(dt) {
       }
 
       p.moving = false;
+      const routine = dailyRoutine();
+      p.routine = routine;
       // shopkeepers / idle groups turn to watch you pass on foot
-      if (mode === 'foot' && pd < 6 && (p.kind === 'stander' || p.kind === 'vendor')) {
+      if (mode === 'foot' && pd < 6 && (p.kind === 'stander' || p.kind === 'vendor' || p.kind === 'elder')) {
         p.angle = Math.atan2(pp.x - p.x, pp.z - p.z);
         p.wait = Math.max(p.wait, 0.35);
+      }
+      // routine nudges
+      if (p.kind === 'vendor') {
+        if (routine === 'bazaar') p.reaction = p.wait > 0 ? 'haggle' : p.reaction;
+        if (routine === 'nashta') p.reaction = 'nashta-breakfast';
+        if (routine === 'chai') p.reaction = 'chai-stall';
       }
       if (p.wait > 0) {
         p.wait -= dt;
@@ -777,7 +829,12 @@ function updatePeds(dt) {
           p.wait = rand(0.3, p.panic > 0 ? 0.7 : 2.6);
           nextPedTarget(p);
         } else {
-          const spd = p.panic > 0 ? 4.3 : p.speed;
+          let spd = p.panic > 0 ? 4.3 : p.speed;
+          if (!p.panic) {
+            if (routine === 'nashta') spd *= p.kind === 'vendor' ? 0.85 : 1.18;   // morning dhaba/nashta
+            else if (routine === 'bazaar') spd *= p.kind === 'vendor' ? 0.9 : 1.15; // afternoon bazaar
+            else if (routine === 'chai') spd *= p.kind === 'vendor' ? 0.45 : 0.72;  // late-night chai
+          }
           p.angle = Math.atan2(dx, dz);
           p.x += Math.sin(p.angle) * spd * dt;
           p.z += Math.cos(p.angle) * spd * dt;
@@ -985,6 +1042,19 @@ function drawCompass() {
 }
 
 function updateHUD(dt) {
+  // adaptive HUD: fade calm indicators; reveal on combat/sprint/driving
+  let inp = {};
+  try { inp = readInput(); } catch (e) { /* ignore */ }
+  const hudActive =
+    wanted > 0.08 ||
+    mode === 'car' ||
+    pc.health < pc.maxHealth * 0.55 ||
+    pc.driftAmount > 0.2 ||
+    Math.abs(pc.speed || 0) > 3 ||
+    (foot.moving && (keys.has('ShiftLeft') || keys.has('ShiftRight') || touchNitro)) ||
+    Math.abs(inp.throttle || 0) > 0.05 || Math.abs(inp.steer || 0) > 0.05;
+  if (hud) hud.classList.toggle('calm', !hudActive);
+
   elCash.textContent = 'Rs ' + Math.floor(cash).toLocaleString('en-US');
 
   const hh = Math.floor(hours) % 24;
@@ -1011,7 +1081,10 @@ function updateHUD(dt) {
   const kmh = Math.round(Math.abs(pc.speed) * 3.6);
   elSpeed.textContent = mode === 'car' ? kmh : 0;
   elGear.textContent = mode === 'car' ? (pc.speed < -0.4 ? 'R' : 'D') : 'FOOT';
-  elVehicle.textContent = mode === 'car' ? vehicleSpec.name.toUpperCase() : 'ON FOOT';
+  if (mode === 'car') {
+    const radioName = RADIO_STATIONS[radioStation] ? RADIO_STATIONS[radioStation].name : 'RADIO';
+    elVehicle.textContent = vehicleSpec.name.toUpperCase() + ' · ' + radioName.toUpperCase();
+  } else elVehicle.textContent = 'ON FOOT';
   if (speedoWrap && speedoWrap.style && typeof speedoWrap.style.setProperty === 'function') {
     speedoWrap.style.setProperty('--spd', clamp(kmh / 170, 0, 1).toFixed(3));
   }
@@ -1592,6 +1665,7 @@ function updateVisuals(dt) {
    ============================================================ */
 
 function updateGame(dt) {
+  if (typeof tickWeapons === 'function') tickWeapons(dt);
   updatePlayer(dt);
   updateTraffic(dt);
   updatePeds(dt);
@@ -1641,7 +1715,8 @@ function animate() {
     updateCamera(dt);
   }
 
-  updateEnvironment(hours);
+  // cultural stealth: power-cut (load-shedding) forces navigation in darkness
+  updateEnvironment(powerCut ? 0.0 : hours);
   nightFactor = nightAmount;
   const lightPos = playerPosition();
   updateSignals();
@@ -2167,6 +2242,30 @@ function setupKeyboard() {
       return;
     }
     if (e.code === 'KeyE' && state === 'playing' && !bigMapOpen) toggleVehicle();
+    if (e.code === 'KeyF' && state === 'playing' && !bigMapOpen) {
+      if (typeof attackWeapon === 'function') attackWeapon();
+    }
+    if (e.code === 'KeyQ' && state === 'playing' && !bigMapOpen) toggleWeaponWheel();
+    if (e.code === 'KeyI' && state === 'playing' && !bigMapOpen) toggleSocialWheel();
+    if (e.code === 'KeyC' && state === 'playing' && !bigMapOpen) togglePhone();
+    if (e.code === 'KeyL' && state === 'playing') {
+      powerCut = !powerCut;
+      showToast(powerCut ? 'LOAD-SHEDDING — DARKNESS' : 'POWER RESTORED');
+    }
+    // in-vehicle mechanics
+    if (e.code === 'BracketLeft' && state === 'playing' && mode === 'car') vehicleDriveBySide = -1;
+    if (e.code === 'BracketRight' && state === 'playing' && mode === 'car') vehicleDriveBySide = 1;
+    if (e.code === 'Backspace' && state === 'playing' && mode === 'car') vehicleDriveBySide = 0;
+    if (e.code === 'KeyB' && state === 'playing' && mode === 'car') {
+      vehicleDuck = !vehicleDuck;
+      showToast(vehicleDuck ? 'DUCKED BELOW DASHBOARD' : 'UP');
+    }
+    if (e.code === 'KeyJ' && state === 'playing' && mode === 'car') {
+      radioStation = (radioStation + 1) % RADIO_STATIONS.length;
+      const st = RADIO_STATIONS[radioStation];
+      showToast(st.name + ' · ' + st.genre);
+      if (typeof beep === 'function') beep(radioStation === 2 ? 740 : 440 + radioStation * 80, 0.08, 0.04, 'sine');
+    }
     if (e.code === 'KeyM' && state === 'playing') toggleBigMap();
     if (e.code === 'KeyT') {
       if (state === 'playing' || state === 'paused') {
@@ -2191,11 +2290,147 @@ function setupKeyboard() {
     }
   });
 
-  window.addEventListener('keyup', (e) => keys.delete(e.code));
+  window.addEventListener('keyup', (e) => {
+    keys.delete(e.code);
+    if (e.code === 'BracketLeft' || e.code === 'BracketRight') vehicleDriveBySide = 0;
+  });
   window.addEventListener('blur', () => keys.clear());
 }
 
+function renderPhoneOverlay() {
+  const el = document.getElementById('phone');
+  if (!el) return;
+  if (!phoneOpen) { el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  el.innerHTML = typeof phoneRender === 'function' ? phoneRender() : '';
+}
+
+function togglePhone() {
+  phoneOpen = !phoneOpen;
+  if (phoneOpen) { wpnWheelOpen = false; socialWheelOpen = false; renderWpnWheelOverlay(); renderSocialWheelOverlay(); }
+  renderPhoneOverlay();
+}
+
+function renderWpnWheelOverlay() {
+  const el = document.getElementById('wpnWheel');
+  if (!el) return;
+  if (!wpnWheelOpen) { el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  el.innerHTML =
+    '<div class="wheel-head"><b>WEAPONS</b><span>F attack · Q close · carry: 2 concealed / slung / trunk</span></div>' +
+    (typeof renderWeaponWheel === 'function' ? renderWeaponWheel() : '') +
+    '<div class="wheel-actions">' +
+    '<button type="button" data-act="wpnReload">RELOAD</button>' +
+    '<button type="button" data-act="wpnClean">CLEAN</button>' +
+    '<button type="button" data-act="wpnToTrunk">STORE TRUNK</button>' +
+    '<button type="button" data-act="wpnFromTrunk">RETRIEVE</button>' +
+    '<button type="button" data-act="wpnGunsmith">DARRA GUNSMITH</button>' +
+    '<button type="button" data-act="wpnClose">CLOSE</button></div>';
+}
+
+function renderSocialWheelOverlay() {
+  const el = document.getElementById('socialWheel');
+  if (!el) return;
+  if (!socialWheelOpen) { el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  el.innerHTML =
+    '<div class="wheel-head"><b>SOCIAL</b><span>choose a contextual action</span></div>' +
+    (typeof renderSocialWheel === 'function' ? renderSocialWheel() : '') +
+    '<div class="wheel-actions"><button type="button" data-act="socialClose">CLOSE</button></div>';
+}
+
+function toggleWeaponWheel() {
+  wpnWheelOpen = !wpnWheelOpen;
+  if (wpnWheelOpen) socialWheelOpen = false;
+  renderWpnWheelOverlay();
+  renderSocialWheelOverlay();
+}
+
+function toggleSocialWheel() {
+  socialWheelOpen = !socialWheelOpen;
+  if (socialWheelOpen) wpnWheelOpen = false;
+  renderWpnWheelOverlay();
+  renderSocialWheelOverlay();
+}
+
 function setupOverlay() {
+  const phoneEl = document.getElementById('phone');
+  if (phoneEl) {
+    phoneEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const act = btn.dataset.act;
+      if (act === 'phoneTransfer') {
+        const toEl = document.getElementById('phoneTo');
+        const amtEl = document.getElementById('phoneAmt');
+        if (typeof phoneAct === 'function') phoneAct('phoneTransfer', toEl ? toEl.value : '', amtEl ? amtEl.value : '');
+        renderPhoneOverlay();
+        return;
+      }
+      if (act === 'phoneClose') { phoneOpen = false; renderPhoneOverlay(); return; }
+      if (act === 'phoneRide') {
+        if (typeof phoneAct === 'function') phoneAct('phoneRide', btn.dataset.id);
+        phoneOpen = false; renderPhoneOverlay(); return;
+      }
+      if (typeof phoneAct === 'function') phoneAct(act, btn.dataset.id);
+      renderPhoneOverlay();
+    });
+  }
+
+  const wpnWheelEl = document.getElementById('wpnWheel');
+  if (wpnWheelEl) {
+    wpnWheelEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const act = btn.dataset.act;
+      if (act === 'wpnSelect') {
+        if (typeof selectWeapon === 'function') selectWeapon(btn.dataset.id);
+        renderWpnWheelOverlay();
+      } else if (act === 'wpnReload') {
+        if (typeof beginReload === 'function') beginReload();
+        renderWpnWheelOverlay();
+      } else if (act === 'wpnClean') {
+        if (typeof cleanWeapon === 'function') cleanWeapon();
+        renderWpnWheelOverlay();
+      } else if (act === 'wpnToTrunk') {
+        // heavy gear can be stored in the car trunk
+        if (typeof moveWeaponToTrunk === 'function') {
+          let id = null;
+          if (typeof weaponState !== 'undefined') id = weaponState.selected;
+          moveWeaponToTrunk(id);
+        }
+        renderWpnWheelOverlay();
+      } else if (act === 'wpnFromTrunk') {
+        if (typeof takeWeaponFromTrunk === 'function') {
+          let id = null;
+          if (typeof weaponState !== 'undefined') id = weaponState.selected;
+          takeWeaponFromTrunk(id);
+        }
+        renderWpnWheelOverlay();
+      } else if (act === 'wpnGunsmith') {
+        if (typeof upgradeWeapon === 'function') upgradeWeapon();
+        if (typeof showToast === 'function') showToast('WEAPON SERVICED — DARRA WORKSHOP');
+        renderWpnWheelOverlay();
+      } else if (act === 'wpnClose') {
+        wpnWheelOpen = false; renderWpnWheelOverlay();
+      }
+    });
+  }
+  const socialWheelEl = document.getElementById('socialWheel');
+  if (socialWheelEl) {
+    socialWheelEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const act = btn.dataset.act;
+      if (act === 'social') {
+        if (typeof socialAct === 'function') socialAct(btn.dataset.id);
+        socialWheelOpen = false; renderSocialWheelOverlay();
+      } else if (act === 'socialClose') {
+        socialWheelOpen = false; renderSocialWheelOverlay();
+      }
+    });
+  }
+
   overlay.addEventListener('click', (e) => {
     const tabBtn = e.target.closest('[data-tab]');
     if (tabBtn && state === 'paused') {

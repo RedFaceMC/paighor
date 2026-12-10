@@ -1507,3 +1507,136 @@ body.touch #prompt { bottom: calc(216px + env(safe-area-inset-bottom, 0px)); }
   #speedo span { font-size: 30px; }
   #vehicleTag { bottom: calc(130px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* ---------- weapon + social interaction wheels ---------- */
+.wheel-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px;
+  box-sizing: border-box;
+  background: rgba(3, 6, 10, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  color: #eef3fa;
+}
+.wheel-overlay.hidden { display: none; }
+.wheel-head { text-align: center; }
+.wheel-head b { display: block; letter-spacing: 0.2em; color: var(--gold, #ffd27a); font-size: 14px; }
+.wheel-head span { display: block; margin-top: 4px; font-size: 10px; letter-spacing: 0.12em; color: #93a7bd; }
+
+.wpn-wheel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  width: min(860px, 94vw);
+  max-height: 56vh;
+  overflow-y: auto;
+}
+.wpn {
+  text-align: left;
+  background: rgba(10, 16, 24, 0.92);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+  border-radius: 12px;
+  padding: 9px 11px;
+  color: #eef3fa;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.wpn.on { border-color: var(--gold, #ffd27a); background: rgba(255, 200, 80, 0.12); }
+.wpn b { display: block; font-size: 12px; letter-spacing: 0.03em; }
+.wpn span { display: block; margin-top: 3px; font-size: 9px; letter-spacing: 0.1em; color: #93a7bd; }
+.wpn em { display: block; margin-top: 4px; font-style: normal; font-weight: 800; color: #ffd34d; font-size: 12px; }
+.wpn i { display: block; margin-top: 2px; font-style: normal; font-size: 9px; color: #7f90a6; }
+
+.social-wheel { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 10px; width: min(560px, 94vw); }
+.social {
+  text-align: left;
+  background: rgba(10, 16, 24, 0.92);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: #eef3fa;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.social b { display: block; color: var(--gold, #ffd27a); font-size: 12px; letter-spacing: 0.04em; }
+.social span { display: block; margin-top: 5px; font-size: 10px; line-height: 1.4; color: #aebccd; }
+
+.wheel-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.wheel-actions button {
+  appearance: none;
+  background: rgba(60, 70, 90, 0.85);
+  color: #eef3fa;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.18));
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: 800 10px/1 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.wheel-actions button:active { background: var(--gold, #ffd27a); color: #1a1206; }
+@media (max-width: 560px) {
+  .social-wheel { grid-template-columns: 1fr; }
+  .wpn-wheel { grid-template-columns: 1fr 1fr; }
+}
+
+/* in-game smartphone */
+.phone-shell {
+  width: min(380px, 92vw);
+  height: min(620px, 84vh);
+  background: linear-gradient(180deg, rgba(15, 22, 32, 0.98), rgba(6, 10, 15, 0.98));
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.16));
+  border-radius: 28px;
+  padding: 12px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.phone-top { display: flex; justify-content: space-between; padding: 6px 10px 8px; font-size: 11px; letter-spacing: 0.12em; color: var(--gold, #ffd27a); }
+.phone-top b { letter-spacing: 0.18em; }
+.phone-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.phone-tab {
+  appearance: none; border: 1px solid var(--line, rgba(255,255,255,.15)); background: rgba(60,70,90,.5); color: #dfe8f4;
+  border-radius: 999px; padding: 5px 9px; font: 800 9px/1 system-ui, sans-serif; letter-spacing: 0.06em; cursor: pointer; touch-action: none;
+}
+.phone-tab.on { background: var(--gold, #ffd27a); color: #1a1206; }
+.phone-body { flex: 1; overflow-y: auto; border-radius: 16px; background: rgba(4, 8, 12, 0.6); padding: 8px; }
+.phone-list { display: flex; flex-direction: column; gap: 7px; }
+.phone-item { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 8px 10px; text-align: left; color: #eef3fa; }
+.phone-item b { display: block; font-size: 12px; }
+.phone-item span { display: block; margin-top: 3px; font-size: 10px; color: var(--gold, #ffd27a); }
+.phone-item em { display: block; margin-top: 3px; font-style: normal; font-size: 9px; color: #93a7bd; }
+.phone-btn { cursor: pointer; touch-action: none; width: 100%; }
+.phone-actions { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 8px; }
+.phone-actions button { appearance: none; background: rgba(60,70,90,.85); color: #eef3fa; border: 1px solid var(--line, rgba(255,255,255,.18)); border-radius: 999px; padding: 7px 12px; font: 800 10px/1 system-ui, sans-serif; letter-spacing: 0.06em; cursor: pointer; touch-action: none; }
+.phone-actions button:active { background: var(--gold, #ffd27a); color: #1a1206; }
+.phone-wallet { display: flex; flex-direction: column; gap: 9px; }
+.phone-balance { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 10px; background: rgba(255,255,255,.04); border-radius: 12px; }
+.phone-balance span { font-size: 10px; letter-spacing: 0.1em; color: #93a7bd; }
+.phone-balance b { color: #9df2ad; font-size: 18px; }
+.phone-apps { display: flex; gap: 7px; }
+.phone-chip { appearance: none; border: 1px solid var(--line, rgba(255,255,255,.16)); background: rgba(60,70,90,.5); color: #dfe8f4; border-radius: 999px; padding: 5px 10px; font-size: 10px; cursor: pointer; }
+.phone-chip.on { background: var(--gold, #ffd27a); color: #1a1206; }
+.phone-transfer { display: flex; flex-direction: column; gap: 6px; }
+.phone-transfer input { background: rgba(4,8,12,.85); color: #eef3fa; border: 1px solid var(--line, rgba(255,255,255,.16)); border-radius: 10px; padding: 8px; font-size: 12px; }
+.phone-transfer button { appearance: none; background: var(--gold, #ffd27a); color: #1a1206; border: 0; border-radius: 10px; padding: 8px; font-weight: 800; cursor: pointer; }
+.phone-photo-hint { font-size: 10px; color: #93a7bd; padding: 10px; line-height: 1.4; }
+
+/* adaptive HUD */
+#hud .hud-card, #speedo, #vehicleTag, #hpBar { transition: opacity 0.35s ease; }
+#hud.calm #hpBar { opacity: 0; }
+#hud.calm #speedo { opacity: 0.18; }
+#hud.calm #vehicleTag { opacity: 0; }
+#hud.calm #speedo:hover, #hud.calm #hpBar:hover { opacity: 1; }

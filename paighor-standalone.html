@@ -1516,6 +1516,139 @@ body.touch #prompt { bottom: calc(216px + env(safe-area-inset-bottom, 0px)); }
   #vehicleTag { bottom: calc(130px + env(safe-area-inset-bottom, 0px)); }
 }
 
+/* ---------- weapon + social interaction wheels ---------- */
+.wheel-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px;
+  box-sizing: border-box;
+  background: rgba(3, 6, 10, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  color: #eef3fa;
+}
+.wheel-overlay.hidden { display: none; }
+.wheel-head { text-align: center; }
+.wheel-head b { display: block; letter-spacing: 0.2em; color: var(--gold, #ffd27a); font-size: 14px; }
+.wheel-head span { display: block; margin-top: 4px; font-size: 10px; letter-spacing: 0.12em; color: #93a7bd; }
+
+.wpn-wheel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  width: min(860px, 94vw);
+  max-height: 56vh;
+  overflow-y: auto;
+}
+.wpn {
+  text-align: left;
+  background: rgba(10, 16, 24, 0.92);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+  border-radius: 12px;
+  padding: 9px 11px;
+  color: #eef3fa;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.wpn.on { border-color: var(--gold, #ffd27a); background: rgba(255, 200, 80, 0.12); }
+.wpn b { display: block; font-size: 12px; letter-spacing: 0.03em; }
+.wpn span { display: block; margin-top: 3px; font-size: 9px; letter-spacing: 0.1em; color: #93a7bd; }
+.wpn em { display: block; margin-top: 4px; font-style: normal; font-weight: 800; color: #ffd34d; font-size: 12px; }
+.wpn i { display: block; margin-top: 2px; font-style: normal; font-size: 9px; color: #7f90a6; }
+
+.social-wheel { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 10px; width: min(560px, 94vw); }
+.social {
+  text-align: left;
+  background: rgba(10, 16, 24, 0.92);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: #eef3fa;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.social b { display: block; color: var(--gold, #ffd27a); font-size: 12px; letter-spacing: 0.04em; }
+.social span { display: block; margin-top: 5px; font-size: 10px; line-height: 1.4; color: #aebccd; }
+
+.wheel-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.wheel-actions button {
+  appearance: none;
+  background: rgba(60, 70, 90, 0.85);
+  color: #eef3fa;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.18));
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: 800 10px/1 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.wheel-actions button:active { background: var(--gold, #ffd27a); color: #1a1206; }
+@media (max-width: 560px) {
+  .social-wheel { grid-template-columns: 1fr; }
+  .wpn-wheel { grid-template-columns: 1fr 1fr; }
+}
+
+/* in-game smartphone */
+.phone-shell {
+  width: min(380px, 92vw);
+  height: min(620px, 84vh);
+  background: linear-gradient(180deg, rgba(15, 22, 32, 0.98), rgba(6, 10, 15, 0.98));
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.16));
+  border-radius: 28px;
+  padding: 12px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.phone-top { display: flex; justify-content: space-between; padding: 6px 10px 8px; font-size: 11px; letter-spacing: 0.12em; color: var(--gold, #ffd27a); }
+.phone-top b { letter-spacing: 0.18em; }
+.phone-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.phone-tab {
+  appearance: none; border: 1px solid var(--line, rgba(255,255,255,.15)); background: rgba(60,70,90,.5); color: #dfe8f4;
+  border-radius: 999px; padding: 5px 9px; font: 800 9px/1 system-ui, sans-serif; letter-spacing: 0.06em; cursor: pointer; touch-action: none;
+}
+.phone-tab.on { background: var(--gold, #ffd27a); color: #1a1206; }
+.phone-body { flex: 1; overflow-y: auto; border-radius: 16px; background: rgba(4, 8, 12, 0.6); padding: 8px; }
+.phone-list { display: flex; flex-direction: column; gap: 7px; }
+.phone-item { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 8px 10px; text-align: left; color: #eef3fa; }
+.phone-item b { display: block; font-size: 12px; }
+.phone-item span { display: block; margin-top: 3px; font-size: 10px; color: var(--gold, #ffd27a); }
+.phone-item em { display: block; margin-top: 3px; font-style: normal; font-size: 9px; color: #93a7bd; }
+.phone-btn { cursor: pointer; touch-action: none; width: 100%; }
+.phone-actions { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 8px; }
+.phone-actions button { appearance: none; background: rgba(60,70,90,.85); color: #eef3fa; border: 1px solid var(--line, rgba(255,255,255,.18)); border-radius: 999px; padding: 7px 12px; font: 800 10px/1 system-ui, sans-serif; letter-spacing: 0.06em; cursor: pointer; touch-action: none; }
+.phone-actions button:active { background: var(--gold, #ffd27a); color: #1a1206; }
+.phone-wallet { display: flex; flex-direction: column; gap: 9px; }
+.phone-balance { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 10px; background: rgba(255,255,255,.04); border-radius: 12px; }
+.phone-balance span { font-size: 10px; letter-spacing: 0.1em; color: #93a7bd; }
+.phone-balance b { color: #9df2ad; font-size: 18px; }
+.phone-apps { display: flex; gap: 7px; }
+.phone-chip { appearance: none; border: 1px solid var(--line, rgba(255,255,255,.16)); background: rgba(60,70,90,.5); color: #dfe8f4; border-radius: 999px; padding: 5px 10px; font-size: 10px; cursor: pointer; }
+.phone-chip.on { background: var(--gold, #ffd27a); color: #1a1206; }
+.phone-transfer { display: flex; flex-direction: column; gap: 6px; }
+.phone-transfer input { background: rgba(4,8,12,.85); color: #eef3fa; border: 1px solid var(--line, rgba(255,255,255,.16)); border-radius: 10px; padding: 8px; font-size: 12px; }
+.phone-transfer button { appearance: none; background: var(--gold, #ffd27a); color: #1a1206; border: 0; border-radius: 10px; padding: 8px; font-weight: 800; cursor: pointer; }
+.phone-photo-hint { font-size: 10px; color: #93a7bd; padding: 10px; line-height: 1.4; }
+
+/* adaptive HUD */
+#hud .hud-card, #speedo, #vehicleTag, #hpBar { transition: opacity 0.35s ease; }
+#hud.calm #hpBar { opacity: 0; }
+#hud.calm #speedo { opacity: 0.18; }
+#hud.calm #vehicleTag { opacity: 0; }
+#hud.calm #speedo:hover, #hud.calm #hpBar:hover { opacity: 1; }
+
 </style>
 </head>
 <body>
@@ -1557,6 +1690,10 @@ body.touch #prompt { bottom: calc(216px + env(safe-area-inset-bottom, 0px)); }
   </div>
   <div id="prompt"></div>
   <div id="hint">WASD drive · SHIFT nitro · SPACE drift · E steal car · M map · T travel · H horn</div>
+
+  <div id="phone" class="wheel-overlay hidden"></div>
+  <div id="wpnWheel" class="wheel-overlay hidden"></div>
+  <div id="socialWheel" class="wheel-overlay hidden"></div>
 
   <div id="actCard" class="hidden">
     <b id="actKicker">ACT I</b>
@@ -2739,6 +2876,42 @@ const VEHICLE_SPECS = {
     turn: 2.9, driftTurn: 3.4, grip: 13, driftGrip: 2.6,
     health: 65, camDist: 8.0, camH: 3.5, r: 1.65
   },
+  qingqi: {
+    name: 'Qingqi Rickshaw', urdu: 'قینقی', cls: 'three-wheeler',
+    len: 3.25, wid: 1.5, max: 22, nitroMax: 32, accel: 11, nitroAccel: 18,
+    turn: 3.0, driftTurn: 3.5, grip: 12.5, driftGrip: 2.5,
+    health: 70, camDist: 8.0, camH: 3.5, r: 1.68, handPainted: true
+  },
+  cd70: {
+    name: 'Honda CD 70', urdu: 'سی ڈی ٧٠', cls: 'motorcycle',
+    len: 1.95, wid: 0.72, max: 32, nitroMax: 45, accel: 16, nitroAccel: 24,
+    turn: 3.4, driftTurn: 3.9, grip: 11.5, driftGrip: 2.2,
+    health: 42, camDist: 6.8, camH: 3.0, r: 1.05, laneSplitting: true
+  },
+  cg125: {
+    name: 'Honda CG 125', urdu: 'سی جی ١٢٥', cls: 'motorcycle',
+    len: 2.05, wid: 0.76, max: 34, nitroMax: 48, accel: 15.5, nitroAccel: 24,
+    turn: 3.3, driftTurn: 3.8, grip: 11.4, driftGrip: 2.2,
+    health: 48, camDist: 6.9, camH: 3.0, r: 1.08, laneSplitting: true
+  },
+  vigo: {
+    name: 'Toyota Vigo', urdu: 'ویگو', cls: 'pickup',
+    len: 5.15, wid: 1.95, max: 34, nitroMax: 50, accel: 12.8, nitroAccel: 22,
+    turn: 1.9, driftTurn: 2.5, grip: 10.2, driftGrip: 1.7,
+    health: 195, camDist: 10.4, camH: 4.3, r: 2.45, colorPreferred: 0x111111
+  },
+  revo: {
+    name: 'Toyota Revo', urdu: 'ریوو', cls: 'pickup',
+    len: 5.2, wid: 1.98, max: 34, nitroMax: 50, accel: 12.8, nitroAccel: 22,
+    turn: 1.88, driftTurn: 2.45, grip: 10.1, driftGrip: 1.68,
+    health: 205, camDist: 10.5, camH: 4.35, r: 2.48, colorPreferred: 0x111111
+  },
+  bedford: {
+    name: 'Hand-Painted Bedford Truck', urdu: 'بیڈفورڈ', cls: 'truck',
+    len: 8.4, wid: 2.45, max: 24, nitroMax: 34, accel: 7.5, nitroAccel: 12,
+    turn: 1.3, driftTurn: 1.65, grip: 9.2, driftGrip: 1.6,
+    health: 300, camDist: 13.0, camH: 5.4, r: 3.3, handPainted: true
+  },
   bus: {
     name: 'Daewoo Coach', urdu: 'بس', cls: 'bus',
     len: 9.0, wid: 2.5, max: 26, nitroMax: 36, accel: 6.8, nitroAccel: 12,
@@ -2949,6 +3122,28 @@ function buildRickshaw(bodyG, bodyMat, tailMat, spec) {
   addBox(bodyG, matBlack, W * 0.9, 0.14, 0.12, 0, 0.5, L / 2 - 0.05);
 }
 
+function buildMotorcycle(bodyG, bodyMat, tailMat, spec) {
+  const W = spec.wid, L = spec.len;
+  // frame
+  addBox(bodyG, matBlack, W * 0.22, 0.22, L * 0.72, 0, 0.55, 0);
+  addBox(bodyG, bodyMat, W * 0.5, 0.26, L * 0.34, 0, 0.72, -L * 0.05);
+  // fuel tank + seat
+  addBox(bodyG, bodyMat, W * 0.55, 0.24, L * 0.28, 0, 0.86, -L * 0.04);
+  addBox(bodyG, matBlack, W * 0.5, 0.12, L * 0.32, 0, 0.9, -L * 0.32);
+  // fork + handlebar
+  addBox(bodyG, matChrome, W * 0.12, 0.5, 0.12, 0, 0.62, L * 0.38);
+  addBox(bodyG, matBlack, W * 0.95, 0.06, 0.06, 0, 0.92, L * 0.42);
+  // headlight
+  const hl = new THREE.Mesh(new THREE.CircleGeometry(0.13, 12), matHeadlight);
+  hl.position.set(0, 0.78, L / 2 + 0.02); bodyG.add(hl);
+  // tail light
+  const tl = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.05), tailMat);
+  tl.position.set(0, 0.66, -L / 2 + 0.02); bodyG.add(tl);
+  // foot pegs + kickstand
+  addBox(bodyG, matBlack, W * 0.5, 0.04, 0.12, 0, 0.34, -0.1);
+  addBox(bodyG, matBlack, 0.06, 0.28, 0.05, W * 0.25, 0.3, -0.15);
+}
+
 function buildBus(bodyG, bodyMat, tailMat, spec) {
   const W = spec.wid, L = spec.len;
   addBox(bodyG, bodyMat, W, 1.0, L, 0, 0.95, 0);
@@ -3013,11 +3208,32 @@ function createVehicle(type, color, opts) {
     frontWheels.push(addWheel(g, wheels, -W / 2 + 0.04, wy, L * 0.32, 1.22));
     addWheel(g, wheels, W / 2 - 0.04, wy, -L * 0.32, 1.22);
     addWheel(g, wheels, -W / 2 + 0.04, wy, -L * 0.32, 1.22);
-  } else if (type === 'rickshaw') {
+  } else if (type === 'rickshaw' || type === 'qingqi') {
     buildRickshaw(bodyG, bodyMat, tailMat, spec);
     frontWheels.push(addWheel(g, wheels, 0, 0.38, L * 0.42, 0.85));
     addWheel(g, wheels, W / 2 - 0.08, 0.36, -L * 0.28, 0.85);
     addWheel(g, wheels, -W / 2 + 0.08, 0.36, -L * 0.28, 0.85);
+  } else if (type === 'cd70' || type === 'cg125') {
+    buildMotorcycle(bodyG, bodyMat, tailMat, spec);
+    const wy = 0.38;
+    frontWheels.push(addWheel(g, wheels, 0, wy, L * 0.38, 0.72));
+    addWheel(g, wheels, 0, wy, -L * 0.38, 0.72);
+  } else if (type === 'vigo' || type === 'revo') {
+    buildHilux(bodyG, bodyMat, tailMat, spec);
+    const wy = 0.5;
+    frontWheels.push(addWheel(g, wheels, W / 2 - 0.04, wy, L * 0.32, 1.16));
+    frontWheels.push(addWheel(g, wheels, -W / 2 + 0.04, wy, L * 0.32, 1.16));
+    addWheel(g, wheels, W / 2 - 0.04, wy, -L * 0.31, 1.16);
+    addWheel(g, wheels, -W / 2 + 0.04, wy, -L * 0.31, 1.16);
+  } else if (type === 'bedford') {
+    buildBus(bodyG, bodyMat, tailMat, spec);   // reuse large body; truck readability
+    const wy = 0.52;
+    frontWheels.push(addWheel(g, wheels, W / 2 - 0.06, wy, L * 0.34, 1.3));
+    frontWheels.push(addWheel(g, wheels, -W / 2 + 0.06, wy, L * 0.34, 1.3));
+    for (const z of [-L * 0.28, -L * 0.38]) {
+      addWheel(g, wheels, W / 2 - 0.06, wy, z, 1.3);
+      addWheel(g, wheels, -W / 2 + 0.06, wy, z, 1.3);
+    }
   } else if (type === 'bus') {
     buildBus(bodyG, bodyMat, tailMat, spec);
     const wy = 0.52;
@@ -4971,6 +5187,8 @@ function buildPeds() {
     let wait = rand(0, 2.6);
     if (roll < 0.12) {
       kind = 'kid'; pscale = rand(0.68, 0.8); speed = rand(1.0, 1.7);
+    } else if (roll < 0.18) {
+      kind = 'elder'; pscale = rand(0.92, 1.02); speed = rand(0.6, 1.0); wait = rand(4, 12);
     } else if (roll < 0.3) {
       kind = 'stander'; wait = rand(4, 12); speed = rand(0.9, 1.4);
     } else if (roll < 0.4) {
@@ -5489,6 +5707,7 @@ function collideCar() {
         beep(70, 0.2, 0.12, 'sawtooth');
         emitSparks(c.x, 0.55, c.z, impact > 16 ? 18 : 9, 0xffbe55);
         emitSmoke(c.x, 0.7, c.z, 2, 0x5a5650, 0.9);
+        if (typeof crowdReaction === 'function') crowdReaction(c.x, c.z, 'accident', 28); // gather + flee
       }
     }
   }
@@ -5517,6 +5736,7 @@ function collideTraffic() {
       camShake = 0.35;
       beep(90, 0.12, 0.08, 'square');
       emitSparks(x, 0.5, z, 8, 0xffc266);
+      if (typeof crowdReaction === 'function') crowdReaction(x, z, 'accident', 24);
       t.pos -= t.dir * 1.4;
     }
   }
@@ -5543,7 +5763,8 @@ function updateFoot(dt, inp) {
     mx /= mag;
     mz /= mag;
     const sprint = keys.has('ShiftLeft') || keys.has('ShiftRight');
-    const speed = sprint ? 7.4 : 4.9;
+    const cover = keys.has('KeyZ');       // low cover / blend-into-crowd stealth
+    const speed = (sprint ? 7.4 : 4.9) * (cover ? 0.42 : 1);
     foot.x += mx * speed * dt;
     foot.z += mz * speed * dt;
     foot.heading = Math.atan2(mx, mz);
@@ -5778,7 +5999,8 @@ function updateCamera(dt) {
     const narrow = clamp((1.45 - aspect) / 0.45, 0, 1);
     const speedT = clamp(spd / spec.max, 0, 1.6);
     const dist = (spec.camDist + spd * 0.06) * (1 + narrow * 0.28);
-    const height = spec.camH + spd * 0.012 + narrow * 0.55;
+    const height = spec.camH + spd * 0.012 + narrow * 0.55 -
+      ((typeof vehicleDuck !== 'undefined' && vehicleDuck) ? 0.42 : 0);   // duck below dashboard
 
     const desired = new THREE.Vector3(
       pc.x - fwdX * dist,
@@ -5828,7 +6050,8 @@ function updateCamera(dt) {
     camShakeTime += dt * 30;
     const reduceMotion =
       typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const strength = reduceMotion ? 0.3 : 1;
+    const ducked = typeof vehicleDuck !== 'undefined' && vehicleDuck;
+    const strength = (reduceMotion ? 0.3 : 1) * (ducked ? 0.4 : 1);
     const shake = camShake * camShake * strength;
     camera.position.x += Math.sin(camShakeTime * 1.7) * shake * 0.32;
     camera.position.y += Math.sin(camShakeTime * 2.3) * shake * 0.2;
@@ -5840,6 +6063,727 @@ function updateCamera(dt) {
 
 function playerPosition() {
   return mode === 'car' ? { x: pc.x, z: pc.z } : { x: foot.x, z: foot.z };
+}
+
+</script>
+<script>
+'use strict';
+
+/* ============================================================
+   PAIGHOR — weapons, carry rules, ballistic hitscan,
+   melee / throwables, weapon wheel, social interactions.
+
+   Carry model (RDR2-inspired):
+   - on-body concealed: two concealed sidearms + light melee
+   - long guns: slung over shoulder, chadar/duffel, or vehicle trunk
+   - condition 0..100; dust/rain/use cause jams unless cleaned
+   ============================================================ */
+
+const WEAPONS = {
+  danda: {
+    id: 'danda', name: 'Danda', nameUrdu: 'ڈنڈا', kind: 'melee',
+    damage: 18, range: 2.2, cooldown: 0.55, concealed: true,
+    silent: true, conditionLoss: 0.35, description: 'Wooden staff for silent street defence.'
+  },
+  iron_rod: {
+    id: 'iron_rod', name: 'Iron Rod', nameUrdu: 'آئرن روڈ', kind: 'melee',
+    damage: 26, range: 1.9, cooldown: 0.65, concealed: false,
+    silent: false, conditionLoss: 0.55, description: 'Heavy roadside iron bar.'
+  },
+  tire_iron: {
+    id: 'tire_iron', name: 'Tire Iron / Wrench', nameUrdu: 'ٹائر آئرن', kind: 'melee',
+    damage: 23, range: 1.85, cooldown: 0.6, concealed: false,
+    silent: false, conditionLoss: 0.45, description: 'Improvised wrench or spanner.'
+  },
+  chaku: {
+    id: 'chaku', name: 'Peshawari Chaku', nameUrdu: 'چَکو', kind: 'melee',
+    damage: 15, range: 1.55, cooldown: 0.38, concealed: true,
+    silent: true, conditionLoss: 0.25, description: 'Folding knife for silent takedowns.'
+  },
+  tt_pistol: {
+    id: 'tt_pistol', name: 'TT Pistol (30 Bore)', nameUrdu: 'ٹی ٹی پستول', kind: 'pistol',
+    damage: 42, range: 42, pellets: 1, spread: 0.025,
+    magazine: 7, reserveMax: 28, loaded: 7, reserve: 28,
+    reloadTime: 1.25, cooldown: 0.34, recoil: 0.42,
+    concealed: true, loud: 1.4, conditionLoss: 0.42,
+    description: 'High muzzle flash, loud report, heavy stopping power; easily concealed.'
+  },
+  glock: {
+    id: 'glock', name: '9mm Semi-Auto', nameUrdu: 'جی لاک', kind: 'pistol',
+    damage: 22, range: 48, pellets: 1, spread: 0.018,
+    magazine: 17, reserveMax: 68, loaded: 17, reserve: 68,
+    reloadTime: 1.0, cooldown: 0.18, recoil: 0.18,
+    concealed: true, loud: 1.0, conditionLoss: 0.24,
+    description: 'High magazine capacity, lower recoil; city syndicate / security sidearm.'
+  },
+  snub: {
+    id: 'snub', name: 'Snub-Nose Revolver', nameUrdu: 'سنب نوز', kind: 'pistol',
+    damage: 34, range: 32, pellets: 1, spread: 0.032,
+    magazine: 5, reserveMax: 20, loaded: 5, reserve: 20,
+    reloadTime: 1.45, cooldown: 0.32, recoil: 0.34,
+    concealed: true, loud: 1.15, conditionLoss: 0.3, jamResist: true,
+    description: 'Compact backup; zero jamming risk, slower reload.'
+  },
+  ak47: {
+    id: 'ak47', name: 'AK-47 / Type 56', nameUrdu: 'اے کے ٤٧', kind: 'rifle',
+    damage: 28, range: 95, pellets: 1, spread: 0.045,
+    magazine: 30, reserveMax: 90, loaded: 30, reserve: 90,
+    reloadTime: 1.5, cooldown: 0.105, recoil: 0.5,
+    concealed: false, loud: 1.55, conditionLoss: 0.32,
+    stock: 'wood or folding stock variants', dustProof: true,
+    description: 'High recoil, heavy damage; reliable in dust and mud.'
+  },
+  shotgun: {
+    id: 'shotgun', name: '12-Gauge Pump-Action Shotgun', nameUrdu: 'شوٹ گن', kind: 'shotgun',
+    damage: 14, range: 22, pellets: 8, spread: 0.12,
+    magazine: 5, reserveMax: 25, loaded: 5, reserve: 25,
+    reloadTime: 0.55, cooldown: 0.75, recoil: 0.65,
+    concealed: false, loud: 1.7, conditionLoss: 0.38,
+    description: 'Devastating close-range spread for galis and indoor raids.'
+  },
+  hunting: {
+    id: 'hunting', name: 'Bolt-Action Hunting Rifle', nameUrdu: 'ہنٹنگ رائفل', kind: 'sniper',
+    damage: 95, range: 160, pellets: 1, spread: 0.008,
+    magazine: 3, reserveMax: 15, loaded: 3, reserve: 15,
+    reloadTime: 1.3, cooldown: 1.15, recoil: 0.55,
+    concealed: false, loud: 1.45, conditionLoss: 0.3,
+    description: 'Long-range precision; rooftops and northern mountain passes.'
+  },
+  mp5: {
+    id: 'mp5', name: 'MP5 Submachine Gun', nameUrdu: 'ایم پی ٥', kind: 'smg',
+    damage: 18, range: 55, pellets: 1, spread: 0.032,
+    magazine: 30, reserveMax: 120, loaded: 30, reserve: 120,
+    reloadTime: 1.1, cooldown: 0.075, recoil: 0.22,
+    concealed: false, loud: 1.3, conditionLoss: 0.26,
+    description: 'High fire-rate compact SMG for tactical squads / VIP escorts.'
+  },
+  firecracker: {
+    id: 'firecracker', name: 'Firecrackers (Patakhas)', nameUrdu: 'پٹاکھے', kind: 'throwable',
+    damage: 0, range: 0, count: 4, countMax: 4,
+    cooldown: 0.45, concealed: true, loud: 1.0, conditionLoss: 0,
+    throwRange: 18, panicRadius: 38, silent: false,
+    description: 'Sound distractions; wedding-firework noise cover.'
+  },
+  molotov: {
+    id: 'molotov', name: 'Molotov Cocktail', nameUrdu: 'مولوتوف', kind: 'throwable',
+    damage: 32, range: 0, count: 2, countMax: 2,
+    cooldown: 0.9, concealed: false, loud: 1.2, conditionLoss: 0,
+    throwRange: 22, panicRadius: 32, areaDamage: true,
+    description: 'Homemade area denial; damage and panic in an area.'
+  },
+  tear_gas: {
+    id: 'tear_gas', name: 'Tear Gas / Smoke Canister', nameUrdu: 'گیس', kind: 'throwable',
+    damage: 0, range: 0, count: 3, countMax: 3,
+    cooldown: 0.65, concealed: false, loud: 0.4, conditionLoss: 0,
+    throwRange: 20, panicRadius: 30, smoke: true,
+    description: 'Smoke / tear gas for crowd control and room clearing.'
+  }
+};
+
+const CONCEALED_MELEE = ['danda', 'chaku'];
+const SIDEARMS = ['tt_pistol', 'glock', 'snub'];
+const LONG_GUNS = ['ak47', 'shotgun', 'hunting', 'mp5'];
+
+const weaponState = {
+  owned: new Set(['danda']),
+  // on-body concealed slots: two sidearms + light melee allowed
+  concealedSidearms: [],   // max 2
+  melee: 'danda',
+  // long-gun carry: 'slung' | 'chadar' | 'trunk' | null
+  slung: null,
+  slungMode: 'slung',
+  vehicleTrunk: [],        // weapon ids stored in vehicle
+  condition: {},           // id -> 0..100
+  dirty: {},               // id -> 0..100 dust/rain exposure
+  selected: 'danda',
+  cooldown: 0,
+  reloading: 0,
+  jammed: {},
+  exposedCheckpoint: false
+};
+
+for (const id in WEAPONS) weaponState.condition[id] = 100;
+for (const id in WEAPONS) weaponState.dirty[id] = 0;
+
+function clampWeapon(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+function toast(msg) {
+  if (typeof showToast === 'function') showToast(msg);
+}
+
+function weapon(id) { return WEAPONS[id] || null; }
+
+function ownedWeapons() { return Array.from(weaponState.owned); }
+
+function conditionOf(id) { return weaponState.condition[id] == null ? 100 : weaponState.condition[id]; }
+
+function weaponAmmo(id) {
+  const w = weapon(id);
+  if (!w) return null;
+  if (w.kind === 'throwable') return { loaded: w.count || 0, reserve: 0, magazine: w.countMax || 0 };
+  if (w.kind === 'melee') return { loaded: null, reserve: null, magazine: null };
+  return { loaded: w.loaded || 0, reserve: w.reserve || 0, magazine: w.magazine || 0 };
+}
+
+function canCarry(id) {
+  const w = weapon(id);
+  if (!w || !weaponState.owned.has(id)) return false;
+  if (w.kind === 'melee') return true;
+  if (SIDEARMS.includes(id)) return weaponState.concealedSidearms.includes(id);
+  if (LONG_GUNS.includes(id)) return weaponState.slung === id || weaponState.vehicleTrunk.includes(id);
+  if (w.kind === 'throwable') return (w.count || 0) > 0;
+  return false;
+}
+
+function carrySlot(id) {
+  const w = weapon(id);
+  if (!w) return null;
+  if (w.kind === 'melee') return 'melee';
+  if (SIDEARMS.includes(id)) return weaponState.concealedSidearms.includes(id) ? 'concealed' : 'not-on-body';
+  if (LONG_GUNS.includes(id)) {
+    if (weaponState.slung === id) return weaponState.slungMode || 'slung';
+    if (weaponState.vehicleTrunk.includes(id)) return 'trunk';
+    return 'not-on-body';
+  }
+  if (w.kind === 'throwable') return w.concealed ? 'concealed-throwable' : 'bag/trunk';
+  return 'unknown';
+}
+
+function isExposedLongGun() {
+  return !!weaponState.slung && !weaponState.vehicleTrunk.includes(weaponState.slung) &&
+    weaponState.slungMode !== 'chadar';
+}
+
+function grantWeapon(id, opts) {
+  opts = opts || {};
+  const w = weapon(id);
+  if (!w) return false;
+  weaponState.owned.add(id);
+  weaponState.condition[id] = clampWeapon(opts.condition == null ? 100 : opts.condition, 0, 100);
+
+  if (SIDEARMS.includes(id)) {
+    // two concealed sidearms max on-body
+    if (weaponState.concealedSidearms.includes(id)) { /* noop */ }
+    else if (weaponState.concealedSidearms.length < 2) weaponState.concealedSidearms.push(id);
+    else if (opts.replace != null && weaponState.concealedSidearms.includes(opts.replace)) {
+      const i = weaponState.concealedSidearms.indexOf(opts.replace);
+      weaponState.concealedSidearms.splice(i, 1, id);
+    } else {
+      // can't conceal more than two; store in trunk if available
+      if (!weaponState.vehicleTrunk.includes(id)) weaponState.vehicleTrunk.push(id);
+    }
+  } else if (LONG_GUNS.includes(id)) {
+    // long guns must be slung, wrapped, or stored in trunk
+    if (opts.store === 'trunk') {
+      if (!weaponState.vehicleTrunk.includes(id)) weaponState.vehicleTrunk.push(id);
+    } else {
+      weaponState.slung = id;
+      weaponState.slungMode = opts.slungMode || 'slung';
+    }
+  } else if (w.kind === 'melee') {
+    if (w.concealed || CONCEALED_MELEE.includes(id)) weaponState.melee = weaponState.melee || id;
+  }
+
+  if (w.kind === 'throwable') w.count = clampWeapon(opts.count == null ? (w.count || 0) : opts.count, 0, w.countMax || 99);
+  return true;
+}
+
+function selectWeapon(id) {
+  const w = weapon(id);
+  if (!w || !weaponState.owned.has(id)) return false;
+  // exposed long gun in market/police checkpoint triggers wanted alerts
+  if (LONG_GUNS.includes(id) && !canCarry(id)) return false;
+  weaponState.selected = id;
+  weaponState.exposedCheckpoint = isExposedLongGun() && (w.kind === 'rifle' || w.kind === 'shotgun' || w.kind === 'sniper' || w.kind === 'smg');
+  return true;
+}
+
+function reloadWeapon(id) {
+  const w = weapon(id || weaponState.selected);
+  if (!w || w.kind === 'melee' || w.kind === 'throwable') return false;
+  if ((w.loaded || 0) >= (w.magazine || 0)) return false;
+  const need = (w.magazine || 0) - (w.loaded || 0);
+  const take = Math.min(need, w.reserve || 0);
+  if (take <= 0) return false;
+  w.loaded = (w.loaded || 0) + take;
+  w.reserve = (w.reserve || 0) - take;
+  weaponState.jammed[w.id] = false;
+  return true;
+}
+
+function cleanWeapon(id, gunsmith) {
+  const wid = id || weaponState.selected;
+  if (!weapon(wid)) return false;
+  weaponState.condition[wid] = clampWeapon((weaponState.condition[wid] || 0) + (gunsmith ? 45 : 25), 0, 100);
+  weaponState.dirty[wid] = clampWeapon((weaponState.dirty[wid] || 0) - (gunsmith ? 100 : 45), 0, 100);
+  weaponState.jammed[wid] = false;
+  return true;
+}
+
+function upgradeWeapon(id) {
+  // Darra Adam Khel workshop style
+  return cleanWeapon(id, true);
+}
+
+function addDust(id, amount) {
+  const wid = id || weaponState.selected;
+  weaponState.dirty[wid] = clampWeapon((weaponState.dirty[wid] || 0) + amount, 0, 100);
+}
+
+function tickWeapons(dt) {
+  weaponState.cooldown = Math.max(0, (weaponState.cooldown || 0) - dt);
+  weaponState.reloading = Math.max(0, (weaponState.reloading || 0) - dt);
+  if (weaponState.reloading === 0 && weaponState._reloadTarget) {
+    reloadWeapon(weaponState._reloadTarget);
+    weaponState._reloadTarget = null;
+  }
+}
+
+function beginReload(id) {
+  const wid = id || weaponState.selected;
+  const w = weapon(wid);
+  if (!w || w.kind === 'melee' || w.kind === 'throwable') return false;
+  weaponState._reloadTarget = wid;
+  weaponState.reloading = w.reloadTime || 1;
+  return true;
+}
+
+/* ---------- peds + world hit helpers (guarded; no-op if absent) ---------- */
+function crowdReaction(x, z, type, radius) {
+  if (typeof peds === 'undefined' || !peds) return;
+  const R = radius == null ? 28 : radius;
+  const reaction = type || 'flee';
+  for (const p of peds) {
+    if (p.dead) continue;
+    const dx = p.x - x, dz = p.z - z;
+    const d2 = dx * dx + dz * dz;
+    if (d2 > R * R) continue;
+    const d = Math.sqrt(d2) || 0.01;
+    if (reaction === 'flee' || reaction === 'panic') {
+      p.panic = Math.max(p.panic || 0, 2.5);
+      p.tx = clampWeapon(p.x + (dx / d) * 30, -480, 480);
+      p.tz = clampWeapon(p.z + (dz / d) * 30, -480, 480);
+      p.wait = 0;
+      p.reaction = 'flee';
+      // a fraction stop to record street fights on smartphones
+      if (Math.random() < 0.22) { p.reaction = 'record'; p.panic = Math.min(p.panic || 0, 0.8); }
+    } else if (reaction === 'record') {
+      p.reaction = 'record'; p.wait = Math.max(p.wait || 0, 1.4); p.angle = Math.atan2(x - p.x, z - p.z);
+    } else if (reaction === 'gather' || reaction === 'accident') {
+      p.reaction = 'gather'; p.tx = x; p.tz = z; p.wait = 0; p.panic = 0;
+    } else if (reaction === 'haggle' || reaction === 'bargain') {
+      if (p.kind === 'vendor' || p.kind === 'stander') { p.reaction = 'haggle'; p.tx = p.x; p.tz = p.z; p.wait = 2; }
+    } else if (reaction === 'defuse') {
+      p.panic = 0; p.reaction = null; p.wait = 0.4;
+    }
+  }
+}
+
+function findMeleeTarget(w) {
+  if (typeof peds === 'undefined' || !peds || typeof foot === 'undefined') return null;
+  const px = (mode === 'car' && pc) ? pc.x : foot.x;
+  const pz = (mode === 'car' && pc) ? pc.z : foot.z;
+  const heading = (mode === 'car' && pc) ? pc.heading : foot.heading;
+  const fwdX = Math.sin(heading), fwdZ = Math.cos(heading);
+  let best = null, bestD = Infinity;
+  for (const p of peds) {
+    if (p.dead) continue;
+    const dx = p.x - px, dz = p.z - pz;
+    const d = Math.hypot(dx, dz);
+    if (d > w.range + 0.4 || d < 0.01) continue;
+    // in-front check
+    if ((dx * fwdX + dz * fwdZ) / d < -0.35) continue;
+    if (d < bestD) { best = p; bestD = d; }
+  }
+  return best;
+}
+
+function findHitscanTargets(w) {
+  if (typeof peds === 'undefined' || !peds || typeof camera === 'undefined') return [];
+  let px = (mode === 'car' && pc) ? pc.x : (typeof foot !== 'undefined' ? foot.x : 0);
+  let pz = (mode === 'car' && pc) ? pc.z : (typeof foot !== 'undefined' ? foot.z : 0);
+  let heading = (mode === 'car' && pc) ? pc.heading : (typeof foot !== 'undefined' ? foot.heading : 0);
+  // drive-by shooting from windows: fire left / right / forward from inside vehicle
+  if (mode === 'car' && pc && typeof vehicleDriveBySide === 'number' && vehicleDriveBySide !== 0) {
+    const side = clampWeapon(vehicleDriveBySide, -1, 1);
+    const fx = Math.sin(heading), fz = Math.cos(heading);
+    px += fz * side * (pc.r || 1.4); pz += -fx * side * (pc.r || 1.4);
+    heading += side * Math.PI / 2;
+  }
+  const fwdX = Math.sin(heading), fwdZ = Math.cos(heading);
+  const spread = w.spread || 0.03;
+  const pellets = w.pellets || 1;
+  const hits = [];
+  // simple cone ballistic approximation per pellet
+  for (let n = 0; n < pellets; n++) {
+    const ang = ((Math.random() - 0.5) * spread);
+    const dx = Math.sin(heading + ang), dz = Math.cos(heading + ang);
+    let best = null, bestD = w.range;
+    for (const p of peds) {
+      if (p.dead) continue;
+      const rx = p.x - px, rz = p.z - pz;
+      const d = Math.hypot(rx, rz);
+      if (d < 0.01 || d > w.range) continue;
+      // check pellet direction against target vector within spread
+      const cosA = (rx * dx + rz * dz) / d;
+      if (cosA < Math.cos(Math.max(spread * 4, 0.09))) continue;
+      if (d < bestD) { best = p; bestD = d; }
+    }
+    if (best) hits.push(best);
+  }
+  return hits;
+}
+
+function emitFx(x, z, kind) {
+  if (kind === 'sparks' && typeof emitSparks === 'function') emitSparks(x, 0.8, z, 6, 0xffc266);
+  if (kind === 'smoke' && typeof emitSmoke === 'function') emitSmoke(x, 0.5, z, 8, 0x999999, 0.8);
+  if (kind === 'fire' && typeof emitSmoke === 'function') emitSmoke(x, 0.5, z, 10, 0xff7a2a, 0.9);
+  if (typeof beep === 'function') beep(kind === 'melee' ? 180 : 520, 0.05, 0.05, kind === 'melee' ? 'sawtooth' : 'square');
+}
+
+function attackWeapon() {
+  const id = weaponState.selected || 'danda';
+  const w = weapon(id);
+  if (!w || weaponState.cooldown > 0) return false;
+  weaponState.cooldown = w.cooldown || 0.3;
+
+  const px = (mode === 'car' && pc) ? pc.x : (typeof foot !== 'undefined' ? foot.x : 0);
+  const pz = (mode === 'car' && pc) ? pc.z : (typeof foot !== 'undefined' ? foot.z : 0);
+
+  // exposed long gun in markets / checkpoints
+  if (LONG_GUNS.includes(id) && !canCarry(id)) {
+    if (typeof addWanted === 'function') addWanted(1);
+    if (typeof toast === 'function') toast('EXPOSED WEAPON — WANTED');
+    return false;
+  }
+
+  if (w.kind === 'melee') {
+    const target = findMeleeTarget(w);
+    if (target) {
+      if (w.id === 'chaku') {
+        // Peshawari chaku silent takedown
+        target.dead = true;
+      } else {
+        target.hp = (target.hp == null ? 45 : target.hp) - w.damage;
+        if (target.hp <= 0) target.dead = true;
+      }
+      emitFx(target.x, target.z, 'melee');
+      if (!w.silent && typeof addWanted === 'function') addWanted(0.5);
+      if (!w.silent) crowdReaction(px, pz, 'flee', 22);
+    } else {
+      emitFx(px, pz, 'melee');
+    }
+    weaponState.condition[id] = clampWeapon((weaponState.condition[id] || 100) - (w.conditionLoss || 0.3), 0, 100);
+    return true;
+  }
+
+  if (w.kind === 'throwable') {
+    if ((w.count || 0) <= 0) return false;
+    w.count--;
+    const hx = px + Math.sin((mode === 'car' && pc ? pc.heading : (typeof foot !== 'undefined' ? foot.heading : 0))) * (w.throwRange ? Math.min(12, w.throwRange * 0.45) : 8);
+    const hz = pz + Math.cos((mode === 'car' && pc ? pc.heading : (typeof foot !== 'undefined' ? foot.heading : 0))) * (w.throwRange ? Math.min(12, w.throwRange * 0.45) : 8);
+    if (id === 'firecracker') { emitFx(hx, hz, 'sparks'); crowdReaction(hx, hz, 'record', w.panicRadius || 30); }
+    if (id === 'molotov') { emitFx(hx, hz, 'fire'); crowdReaction(hx, hz, 'flee', w.panicRadius || 30); }
+    if (id === 'tear_gas') { emitFx(hx, hz, 'smoke'); crowdReaction(hx, hz, 'flee', w.panicRadius || 30); }
+    if (typeof addWanted === 'function') addWanted(id === 'firecracker' ? 0.25 : 0.75);
+    return true;
+  }
+
+  // ranged
+  if ((w.loaded || 0) <= 0) { beginReload(id); return false; }
+  if (w.jamResist) { /* snub-nose revolver: zero jamming risk */ }
+  else {
+    const cond = conditionOf(id);
+    const dusty = weaponState.dirty[id] || 0;
+    const jamChance = clampWeapon(((55 - cond) / 100) + dusty / 200, 0, 0.55);
+    if (cond < 35 && Math.random() < jamChance && !weaponState.jammed[id]) {
+      weaponState.jammed[id] = true;
+      if (typeof toast === 'function') toast('JAMMED — CLEAN WEAPON');
+      return false;
+    }
+  }
+
+  w.loaded = Math.max(0, (w.loaded || 0) - 1);
+  weaponState.condition[id] = clampWeapon((weaponState.condition[id] || 100) - (w.conditionLoss || 0.3), 0, 100);
+  addDust(id, 0.35);
+
+  const hits = findHitscanTargets(w);
+  const seen = new Set();
+  for (const p of hits) {
+    if (seen.has(p)) continue;
+    seen.add(p);
+    p.hp = (p.hp == null ? 45 : p.hp) - w.damage;
+    if (p.hp <= 0) p.dead = true;
+    emitFx(p.x, p.z, 'sparks');
+  }
+  emitFx(px, pz, 'sparks');
+  if (typeof addWanted === 'function') addWanted(w.loud ? 1.25 : 0.75);
+  crowdReaction(px, pz, 'flee', 34 + (w.loud || 1) * 6);
+  // exposed rifle in market / checkpoint
+  if (isExposedLongGun() && typeof addWanted === 'function') addWanted(0.5);
+  return true;
+}
+
+
+/* vehicle trunk + heavy gear */
+function moveWeaponToTrunk(id) {
+  const wid = id || weaponState.selected;
+  const w = weapon(wid);
+  if (!w || !weaponState.owned.has(wid)) return false;
+  if (w.kind === 'melee') return false;
+  // remove from on-body
+  const ci = weaponState.concealedSidearms.indexOf(wid);
+  if (ci >= 0) weaponState.concealedSidearms.splice(ci, 1);
+  if (weaponState.slung === wid) weaponState.slung = null;
+  if (!weaponState.vehicleTrunk.includes(wid)) weaponState.vehicleTrunk.push(wid);
+  if (weaponState.selected === wid) weaponState.selected = 'danda';
+  return true;
+}
+
+function takeWeaponFromTrunk(id, opts) {
+  const wid = id || weaponState.selected;
+  const w = weapon(wid);
+  if (!w) return false;
+  const i = weaponState.vehicleTrunk.indexOf(wid);
+  if (i < 0) return false;
+  weaponState.vehicleTrunk.splice(i, 1);
+  opts = opts || {};
+  if (SIDEARMS.includes(wid)) {
+    if (weaponState.concealedSidearms.length < 2) weaponState.concealedSidearms.push(wid);
+    else { weaponState.vehicleTrunk.push(wid); return false; }
+  } else if (LONG_GUNS.includes(wid)) {
+    weaponState.slung = wid; weaponState.slungMode = opts.slungMode || 'slung';
+  }
+  weaponState.selected = wid;
+  return true;
+}
+
+function storeHeavyGear(id) { return moveWeaponToTrunk(id); }
+
+/* ---------- social interaction wheel ---------- */
+const SOCIAL_ACTIONS = [
+  { id: 'greet', label: 'Greet elder', urdu: 'سلام', hint: 'Respectful salaam; calm nearby vendors.', icon: '🙏' },
+  { id: 'bargain', label: 'Bargain', urdu: 'سودا', hint: 'Negotiate khokha / bazaar price.', icon: '🤝' },
+  { id: 'intimidate', label: 'Intimidate', urdu: 'دھمکی', hint: 'Pressure rivals; raises heat.', icon: '⚡' },
+  { id: 'defuse', label: 'Defuse', urdu: 'صلح', hint: 'Calm a tense street dispute.', icon: '☮' }
+];
+
+function socialAct(action) {
+  const px = (mode === 'car' && pc) ? pc.x : (typeof foot !== 'undefined' ? foot.x : 0);
+  const pz = (mode === 'car' && pc) ? pc.z : (typeof foot !== 'undefined' ? foot.z : 0);
+  if (action === 'greet') {
+    crowdReaction(px, pz, 'haggle', 10);
+    if (typeof toast === 'function') toast('ASSALAM-U-ALAIKUM');
+    return true;
+  }
+  if (action === 'bargain') {
+    crowdReaction(px, pz, 'bargain', 12);
+    if (typeof toast === 'function') toast('BARGAINING AT KHOKHA');
+    return true;
+  }
+  if (action === 'intimidate') {
+    crowdReaction(px, pz, 'flee', 24);
+    if (typeof addWanted === 'function') addWanted(0.5);
+    if (typeof toast === 'function') toast('RIVALS INTIMIDATED');
+    return true;
+  }
+  if (action === 'defuse') {
+    crowdReaction(px, pz, 'defuse', 28);
+    if (typeof addWanted === 'function') addWanted(0); // no escalation; wanted cools in updateWanted
+    if (typeof toast === 'function') toast('DISPUTE DEFUSED');
+    return true;
+  }
+  return false;
+}
+
+/* ---------- rendering helpers ---------- */
+function renderWeaponWheel(opts) {
+  opts = opts || {};
+  const sel = weaponState.selected;
+  const items = [];
+  for (const id of ownedWeapons()) {
+    const w = weapon(id);
+    if (!w) continue;
+    const ammo = weaponAmmo(id);
+    const ammoText = w.kind === 'melee' ? '∞' :
+      w.kind === 'throwable' ? String(ammo.loaded || 0) :
+      (ammo.loaded + ' / ' + ammo.reserve);
+    const cond = Math.round(conditionOf(id));
+    const jammed = weaponState.jammed[id] ? ' · JAMMED' : '';
+    const carry = carrySlot(id);
+    const on = id === sel ? ' on' : '';
+    items.push(
+      '<button type="button" class="wpn' + on + '" data-act="wpnSelect" data-id="' + id + '">' +
+      '<b>' + w.name + '</b>' +
+      '<span>' + w.kind + ' · ' + carry + '</span>' +
+      '<em>' + ammoText + '</em>' +
+      '<i>cond ' + cond + jammed + '</i>' +
+      '</button>'
+    );
+  }
+  return '<div class="wpn-wheel">' + items.join('') + '</div>';
+}
+
+function renderSocialWheel() {
+  return '<div class="social-wheel">' +
+    SOCIAL_ACTIONS.map((a) =>
+      '<button type="button" class="social" data-act="social" data-id="' + a.id + '">' +
+      '<b>' + a.icon + ' ' + a.label + '</b><span>' + a.hint + '</span></button>'
+    ).join('') + '</div>';
+}
+
+</script>
+<script>
+'use strict';
+
+/* ============================================================
+   PAIGHOR — in-game smartphone
+   Contacts, ride-hailing, digital wallet (Easypaisa/JazzCash
+   style), map pins, photo mode. Browser-local only; no network.
+   ============================================================ */
+
+const PHONE_WALLET_APPS = ['Easypaisa', 'JazzCash'];
+
+const phoneState = {
+  tab: 'contacts',      // contacts | rides | wallet | pins | photo
+  walletApp: 'Easypaisa',
+  transfers: [],        // {app,to,amount,t}
+  pins: [],             // {label,x,z}
+  photos: []            // data URLs kept in memory (not saved)
+};
+
+const PHONE_CONTACTS = [
+  { id: 'courier', name: 'Rana Courier', number: '0300-111-2222', hint: 'Pickup + drop-off contracts' },
+  { id: 'manifest', name: 'Zainab', number: '0301-333-4444', hint: 'ACT I — The Manifest' },
+  { id: 'dolphin', name: 'Dolphin Patrol', number: '15', hint: 'Safe City non-emergency' },
+  { id: 'mechanic', name: 'Darra Gunsmith', number: '0333-555-6666', hint: 'Clean / upgrade weapons' },
+  { id: 'driver', name: 'Rickshaw Driver', number: '0311-777-8888', hint: 'Ride in the city' },
+  { id: 'khokha', name: 'Khokha Seller', number: '0345-999-0000', hint: 'Roadside kiosk' }
+];
+
+function phonePos() {
+  if (typeof playerPosition === 'function') return playerPosition();
+  if (typeof pc !== 'undefined' && pc) return { x: pc.x, z: pc.z };
+  return { x: 0, z: 0 };
+}
+
+function phoneRender() {
+  const tab = phoneState.tab || 'contacts';
+  const tabs = ['contacts', 'rides', 'wallet', 'pins', 'photo'];
+  let body = '';
+
+  if (tab === 'contacts') {
+    body = '<div class="phone-list">' + PHONE_CONTACTS.map((c) =>
+      '<div class="phone-item"><b>' + c.name + '</b><span>' + c.number + '</span><em>' + c.hint + '</em></div>'
+    ).join('') + '</div>';
+  } else if (tab === 'rides') {
+    const regions = (typeof REGION_ORDER !== 'undefined' && REGION_ORDER.length)
+      ? REGION_ORDER
+      : ['islamabad', 'rawalpindi', 'peshawar', 'mansehra'];
+    body = '<div class="phone-list">' + regions.map((id) => {
+      const name = (typeof REGIONS !== 'undefined' && REGIONS[id]) ? (REGIONS[id].name || id) : id;
+      return '<button type="button" class="phone-item phone-btn" data-act="phoneRide" data-id="' + id + '">' +
+        '<b>Ride to ' + name + '</b><span>ride-hailing</span><em>Tap to travel</em></button>';
+    }).join('') + '</div>';
+  } else if (tab === 'wallet') {
+    const cashNow = (typeof cash === 'number') ? cash : 0;
+    body =
+      '<div class="phone-wallet">' +
+      '<div class="phone-balance"><span>Balance</span><b>Rs ' + Math.floor(cashNow).toLocaleString() + '</b></div>' +
+      '<div class="phone-apps">' + PHONE_WALLET_APPS.map((a) =>
+        '<button type="button" class="phone-chip' + (phoneState.walletApp === a ? ' on' : '') + '" data-act="phoneApp" data-id="' + a + '">' + a + '</button>'
+      ).join('') + '</div>' +
+      '<form class="phone-transfer" data-act="phoneTransferForm">' +
+      '<input id="phoneTo" placeholder="Recipient phone / name" autocomplete="off">' +
+      '<input id="phoneAmt" type="number" min="1" placeholder="Amount Rs" autocomplete="off">' +
+      '<button type="button" data-act="phoneTransfer">Send</button></form>' +
+      '<div class="phone-list">' + phoneState.transfers.slice(-8).reverse().map((t) =>
+        '<div class="phone-item"><b>' + t.app + ' → ' + t.to + '</b><span>Rs ' + t.amount + '</span><em>' + t.t + '</em></div>'
+      ).join('') + '</div></div>';
+  } else if (tab === 'pins') {
+    const mm = (typeof missionMarker !== 'undefined' && missionMarker) ? missionMarker : { x: 0, z: 0 };
+    const landmark = (typeof region !== 'undefined' && region && region.landmarkName) ? region.landmarkName : 'Landmark';
+    const p = phonePos();
+    body =
+      '<div class="phone-actions">' +
+      '<button type="button" data-act="phonePinMission">PIN MISSION</button>' +
+      '<button type="button" data-act="phonePinHere">PIN HERE</button>' +
+      '<button type="button" data-act="phonePinLandmark">PIN LANDMARK</button></div>' +
+      '<div class="phone-list">' +
+      '<div class="phone-item"><b>Mission target</b><span>' + Math.round(mm.x) + ', ' + Math.round(mm.z) + '</span></div>' +
+      '<div class="phone-item"><b>You</b><span>' + Math.round(p.x) + ', ' + Math.round(p.z) + '</span></div>' +
+      '<div class="phone-item"><b>' + landmark + '</b><span>district landmark</span></div>' +
+      phoneState.pins.map((pin, i) =>
+        '<div class="phone-item"><b>' + pin.label + '</b><span>' + Math.round(pin.x) + ', ' + Math.round(pin.z) + '</span></div>'
+      ).join('') + '</div>';
+  } else if (tab === 'photo') {
+    body =
+      '<div class="phone-actions"><button type="button" data-act="phonePhoto">TAKE PHOTO</button></div>' +
+      '<div class="phone-photo-hint">Photo mode captures the current canvas frame as a PNG. (Browser download.)</div>';
+  }
+
+  return '<div class="phone-shell">' +
+    '<div class="phone-top"><b>PAIGHOR</b><span>09:41</span></div>' +
+    '<div class="phone-tabs">' + tabs.map((t) =>
+      '<button type="button" class="phone-tab' + (t === tab ? ' on' : '') + '" data-act="phoneTab" data-id="' + t + '">' + t + '</button>'
+    ).join('') + '</div>' +
+    '<div class="phone-body">' + body + '</div>' +
+    '<div class="phone-actions"><button type="button" data-act="phoneClose">CLOSE</button></div></div>';
+}
+
+function phoneWalletTransfer(to, amount) {
+  amount = Math.floor(Number(amount) || 0);
+  if (!to || amount <= 0) return false;
+  const cashNow = (typeof cash === 'number') ? cash : 0;
+  if (amount > cashNow) { if (typeof showToast === 'function') showToast('INSUFFICIENT FUNDS'); return false; }
+  cash -= amount;
+  phoneState.transfers.push({
+    app: phoneState.walletApp || 'Easypaisa',
+    to: String(to).slice(0, 40),
+    amount,
+    t: 'sent'
+  });
+  if (typeof showToast === 'function') showToast((phoneState.walletApp || 'Easypaisa') + ' SENT Rs ' + amount);
+  if (typeof saveGame === 'function') saveGame();
+  return true;
+}
+
+function phoneAct(act, id, arg) {
+  if (act === 'phoneTab') { phoneState.tab = id || 'contacts'; return true; }
+  if (act === 'phoneApp') { phoneState.walletApp = id || 'Easypaisa'; return true; }
+  if (act === 'phoneRide') {
+    if (typeof travelTo === 'function') travelTo(id);
+    else if (typeof showToast === 'function') showToast('RIDE HAILED');
+    return true;
+  }
+  if (act === 'phoneTransfer') { return phoneWalletTransfer(id, arg); }
+  if (act === 'phonePinMission') {
+    const mm = (typeof missionMarker !== 'undefined' && missionMarker) ? missionMarker : { x: 0, z: 0 };
+    phoneState.pins.push({ label: 'Mission', x: mm.x, z: mm.z });
+    return true;
+  }
+  if (act === 'phonePinHere') {
+    const p = phonePos(); phoneState.pins.push({ label: 'Pin', x: p.x, z: p.z }); return true;
+  }
+  if (act === 'phonePinLandmark') {
+    const lm = (typeof region !== 'undefined' && region) ? region.landmarkName : 'Landmark';
+    phoneState.pins.push({ label: lm || 'Landmark', x: -80, z: -320 }); return true;
+  }
+  if (act === 'phonePhoto') { return phoneTakePhoto(); }
+  if (act === 'phoneClose') { return true; }
+  return false;
+}
+
+function phoneTakePhoto() {
+  try {
+    if (typeof renderer === 'undefined' || !renderer.domElement) return false;
+    const url = renderer.domElement.toDataURL('image/png');
+    phoneState.photos.push(url);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'paighor-photo-' + Date.now() + '.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    return true;
+  } catch (e) { return false; }
 }
 
 </script>
@@ -5868,6 +6812,19 @@ let touchUI = false;
 let storyShownFor = '';
 let storyEndingShown = false;
 let pendingTravel = null;
+let wpnWheelOpen = false;
+let socialWheelOpen = false;
+let phoneOpen = false;
+let powerCut = false;          // cultural stealth: load-shedding darkness
+let vehicleDriveBySide = 0;    // in-vehicle: -1 left window, 0 forward, +1 right window
+let vehicleDuck = false;       // in-vehicle: duck below dashboard
+let radioStation = 0;          // in-vehicle local radio
+
+const RADIO_STATIONS = [
+  { id: 'folk', name: 'Dolphin FM', genre: 'regional folk · khyal / mushaira', tracks: ['Khyal Dhaira', 'Pashto Folk', 'Kashmiri Sufi', 'Lok Geet'] },
+  { id: 'fusion', name: 'Vigo Beats', genre: 'fusion tracks', tracks: ['Bazaar Groove', 'Mehran Drift', 'Manshra Rain', 'Punjabi Trap'] },
+  { id: 'news', name: 'Safe City Radio', genre: 'breaking news alerts', tracks: ['Traffic bulletin', 'Weather update', 'City alert', 'Court reports'] }
+];
 
 const SAVE_KEY = 'paighor_save_v2';
 const SAVE_BAK = 'paighor_save_v2_bak';
@@ -6242,7 +7199,20 @@ function resetStoryProgress() {
    ============================================================ */
 
 function addWanted(n) {
-  wanted = clamp(wanted + n, 0, 5);
+  let amount = n;
+  // blend into dense bazaar crowds on foot: heat rises slower
+  if (mode === 'foot' && n > 0 && typeof peds !== 'undefined' && peds) {
+    const pp = playerPosition();
+    let near = 0;
+    for (const ped of peds) {
+      if (ped.dead) continue;
+      const dx = ped.x - pp.x, dz = ped.z - pp.z;
+      if (dx * dx + dz * dz < 144) near++;
+      if (near >= 4) break;
+    }
+    if (near >= 4) amount *= 0.55;
+  }
+  wanted = clamp(wanted + amount, 0, 5);
   wantedT = 14;
 }
 
@@ -6253,8 +7223,17 @@ function updateWanted(dt) {
   if (wanted < 0.04) wanted = 0;
 }
 
+function wantedTier(level) {
+  if (level >= 4.5) return { name: 'Elite Force 4x4 + Tactical Units', kind: 'elite4x4', speedMul: 1.18 };
+  if (level >= 3.5) return { name: 'Elite Force Tactical', kind: 'elite', speedMul: 1.14 };
+  if (level >= 2.5) return { name: 'Eagle Patrol', kind: 'eagle', speedMul: 1.25 };
+  if (level >= 1.5) return { name: 'Dolphin Patrol', kind: 'dolphin', speedMul: 1.2 };
+  return { name: 'Traffic Wardens', kind: 'warden', speedMul: 0.78 };
+}
+
 function spawnPolice() {
   const p = playerPosition();
+  const tier = wantedTier(wanted);
   let pos = null;
   for (let n = 0; n < 40; n++) {
     const cand = randomRoadPoint(0);
@@ -6272,14 +7251,15 @@ function spawnPolice() {
 
   policeCars.push({
     mesh, x: pos.x, z: pos.z, heading,
-    speed: 0, flash: rand(0, 10), leave: 0
+    speed: 0, flash: rand(0, 10), leave: 0,
+    unit: tier.kind, tierName: tier.name, speedMul: tier.speedMul
   });
   beep(520, 0.12, 0.03, 'square');
 }
 
 function updatePolice(dt) {
   const p = playerPosition();
-  const targetCount = Math.min(4, Math.ceil(wanted / 1.1));
+  const targetCount = wanted <= 0 ? 0 : Math.max(1, Math.min(4, Math.ceil(wanted / 1.1)));
 
   if (wanted >= 0.9 && policeCars.length < targetCount) {
     copTimer -= dt;
@@ -6300,7 +7280,7 @@ function updatePolice(dt) {
     while (diff < -Math.PI) diff += Math.PI * 2;
     c.heading += clamp(diff, -2.4 * dt, 2.4 * dt);
 
-    const targetSpeed = d > 20 ? 25 : 9;
+    const targetSpeed = (d > 20 ? 25 : 9) * (c.speedMul || wantedTier(wanted).speedMul || 1);
     c.speed = damp(c.speed, wanted <= 0 ? 0 : targetSpeed, 2.2, dt);
 
     c.x += Math.sin(c.heading) * c.speed * dt;
@@ -6518,6 +7498,14 @@ function updateTraffic(dt) {
    pedestrians — sidewalk walking, road crossing, panic, legs
    ============================================================ */
 
+function dailyRoutine() {
+  // time-of-day schedules
+  if (hours >= 5 && hours < 9.5) return 'nashta';      // morning dhaba / nashta crowds
+  if (hours >= 11.5 && hours < 17) return 'bazaar';     // heavy afternoon bazaar
+  if (hours >= 19.5 || hours < 4) return 'chai';        // late-night chai stalls
+  return 'normal';
+}
+
 function nextPedTarget(p) {
   // 45% of trips are a proper road crossing
   if (Math.random() < 0.45) {
@@ -6608,10 +7596,18 @@ function updatePeds(dt) {
       }
 
       p.moving = false;
+      const routine = dailyRoutine();
+      p.routine = routine;
       // shopkeepers / idle groups turn to watch you pass on foot
-      if (mode === 'foot' && pd < 6 && (p.kind === 'stander' || p.kind === 'vendor')) {
+      if (mode === 'foot' && pd < 6 && (p.kind === 'stander' || p.kind === 'vendor' || p.kind === 'elder')) {
         p.angle = Math.atan2(pp.x - p.x, pp.z - p.z);
         p.wait = Math.max(p.wait, 0.35);
+      }
+      // routine nudges
+      if (p.kind === 'vendor') {
+        if (routine === 'bazaar') p.reaction = p.wait > 0 ? 'haggle' : p.reaction;
+        if (routine === 'nashta') p.reaction = 'nashta-breakfast';
+        if (routine === 'chai') p.reaction = 'chai-stall';
       }
       if (p.wait > 0) {
         p.wait -= dt;
@@ -6623,7 +7619,12 @@ function updatePeds(dt) {
           p.wait = rand(0.3, p.panic > 0 ? 0.7 : 2.6);
           nextPedTarget(p);
         } else {
-          const spd = p.panic > 0 ? 4.3 : p.speed;
+          let spd = p.panic > 0 ? 4.3 : p.speed;
+          if (!p.panic) {
+            if (routine === 'nashta') spd *= p.kind === 'vendor' ? 0.85 : 1.18;   // morning dhaba/nashta
+            else if (routine === 'bazaar') spd *= p.kind === 'vendor' ? 0.9 : 1.15; // afternoon bazaar
+            else if (routine === 'chai') spd *= p.kind === 'vendor' ? 0.45 : 0.72;  // late-night chai
+          }
           p.angle = Math.atan2(dx, dz);
           p.x += Math.sin(p.angle) * spd * dt;
           p.z += Math.cos(p.angle) * spd * dt;
@@ -6831,6 +7832,19 @@ function drawCompass() {
 }
 
 function updateHUD(dt) {
+  // adaptive HUD: fade calm indicators; reveal on combat/sprint/driving
+  let inp = {};
+  try { inp = readInput(); } catch (e) { /* ignore */ }
+  const hudActive =
+    wanted > 0.08 ||
+    mode === 'car' ||
+    pc.health < pc.maxHealth * 0.55 ||
+    pc.driftAmount > 0.2 ||
+    Math.abs(pc.speed || 0) > 3 ||
+    (foot.moving && (keys.has('ShiftLeft') || keys.has('ShiftRight') || touchNitro)) ||
+    Math.abs(inp.throttle || 0) > 0.05 || Math.abs(inp.steer || 0) > 0.05;
+  if (hud) hud.classList.toggle('calm', !hudActive);
+
   elCash.textContent = 'Rs ' + Math.floor(cash).toLocaleString('en-US');
 
   const hh = Math.floor(hours) % 24;
@@ -6857,7 +7871,10 @@ function updateHUD(dt) {
   const kmh = Math.round(Math.abs(pc.speed) * 3.6);
   elSpeed.textContent = mode === 'car' ? kmh : 0;
   elGear.textContent = mode === 'car' ? (pc.speed < -0.4 ? 'R' : 'D') : 'FOOT';
-  elVehicle.textContent = mode === 'car' ? vehicleSpec.name.toUpperCase() : 'ON FOOT';
+  if (mode === 'car') {
+    const radioName = RADIO_STATIONS[radioStation] ? RADIO_STATIONS[radioStation].name : 'RADIO';
+    elVehicle.textContent = vehicleSpec.name.toUpperCase() + ' · ' + radioName.toUpperCase();
+  } else elVehicle.textContent = 'ON FOOT';
   if (speedoWrap && speedoWrap.style && typeof speedoWrap.style.setProperty === 'function') {
     speedoWrap.style.setProperty('--spd', clamp(kmh / 170, 0, 1).toFixed(3));
   }
@@ -7438,6 +8455,7 @@ function updateVisuals(dt) {
    ============================================================ */
 
 function updateGame(dt) {
+  if (typeof tickWeapons === 'function') tickWeapons(dt);
   updatePlayer(dt);
   updateTraffic(dt);
   updatePeds(dt);
@@ -7487,7 +8505,8 @@ function animate() {
     updateCamera(dt);
   }
 
-  updateEnvironment(hours);
+  // cultural stealth: power-cut (load-shedding) forces navigation in darkness
+  updateEnvironment(powerCut ? 0.0 : hours);
   nightFactor = nightAmount;
   const lightPos = playerPosition();
   updateSignals();
@@ -8013,6 +9032,30 @@ function setupKeyboard() {
       return;
     }
     if (e.code === 'KeyE' && state === 'playing' && !bigMapOpen) toggleVehicle();
+    if (e.code === 'KeyF' && state === 'playing' && !bigMapOpen) {
+      if (typeof attackWeapon === 'function') attackWeapon();
+    }
+    if (e.code === 'KeyQ' && state === 'playing' && !bigMapOpen) toggleWeaponWheel();
+    if (e.code === 'KeyI' && state === 'playing' && !bigMapOpen) toggleSocialWheel();
+    if (e.code === 'KeyC' && state === 'playing' && !bigMapOpen) togglePhone();
+    if (e.code === 'KeyL' && state === 'playing') {
+      powerCut = !powerCut;
+      showToast(powerCut ? 'LOAD-SHEDDING — DARKNESS' : 'POWER RESTORED');
+    }
+    // in-vehicle mechanics
+    if (e.code === 'BracketLeft' && state === 'playing' && mode === 'car') vehicleDriveBySide = -1;
+    if (e.code === 'BracketRight' && state === 'playing' && mode === 'car') vehicleDriveBySide = 1;
+    if (e.code === 'Backspace' && state === 'playing' && mode === 'car') vehicleDriveBySide = 0;
+    if (e.code === 'KeyB' && state === 'playing' && mode === 'car') {
+      vehicleDuck = !vehicleDuck;
+      showToast(vehicleDuck ? 'DUCKED BELOW DASHBOARD' : 'UP');
+    }
+    if (e.code === 'KeyJ' && state === 'playing' && mode === 'car') {
+      radioStation = (radioStation + 1) % RADIO_STATIONS.length;
+      const st = RADIO_STATIONS[radioStation];
+      showToast(st.name + ' · ' + st.genre);
+      if (typeof beep === 'function') beep(radioStation === 2 ? 740 : 440 + radioStation * 80, 0.08, 0.04, 'sine');
+    }
     if (e.code === 'KeyM' && state === 'playing') toggleBigMap();
     if (e.code === 'KeyT') {
       if (state === 'playing' || state === 'paused') {
@@ -8037,11 +9080,147 @@ function setupKeyboard() {
     }
   });
 
-  window.addEventListener('keyup', (e) => keys.delete(e.code));
+  window.addEventListener('keyup', (e) => {
+    keys.delete(e.code);
+    if (e.code === 'BracketLeft' || e.code === 'BracketRight') vehicleDriveBySide = 0;
+  });
   window.addEventListener('blur', () => keys.clear());
 }
 
+function renderPhoneOverlay() {
+  const el = document.getElementById('phone');
+  if (!el) return;
+  if (!phoneOpen) { el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  el.innerHTML = typeof phoneRender === 'function' ? phoneRender() : '';
+}
+
+function togglePhone() {
+  phoneOpen = !phoneOpen;
+  if (phoneOpen) { wpnWheelOpen = false; socialWheelOpen = false; renderWpnWheelOverlay(); renderSocialWheelOverlay(); }
+  renderPhoneOverlay();
+}
+
+function renderWpnWheelOverlay() {
+  const el = document.getElementById('wpnWheel');
+  if (!el) return;
+  if (!wpnWheelOpen) { el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  el.innerHTML =
+    '<div class="wheel-head"><b>WEAPONS</b><span>F attack · Q close · carry: 2 concealed / slung / trunk</span></div>' +
+    (typeof renderWeaponWheel === 'function' ? renderWeaponWheel() : '') +
+    '<div class="wheel-actions">' +
+    '<button type="button" data-act="wpnReload">RELOAD</button>' +
+    '<button type="button" data-act="wpnClean">CLEAN</button>' +
+    '<button type="button" data-act="wpnToTrunk">STORE TRUNK</button>' +
+    '<button type="button" data-act="wpnFromTrunk">RETRIEVE</button>' +
+    '<button type="button" data-act="wpnGunsmith">DARRA GUNSMITH</button>' +
+    '<button type="button" data-act="wpnClose">CLOSE</button></div>';
+}
+
+function renderSocialWheelOverlay() {
+  const el = document.getElementById('socialWheel');
+  if (!el) return;
+  if (!socialWheelOpen) { el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  el.innerHTML =
+    '<div class="wheel-head"><b>SOCIAL</b><span>choose a contextual action</span></div>' +
+    (typeof renderSocialWheel === 'function' ? renderSocialWheel() : '') +
+    '<div class="wheel-actions"><button type="button" data-act="socialClose">CLOSE</button></div>';
+}
+
+function toggleWeaponWheel() {
+  wpnWheelOpen = !wpnWheelOpen;
+  if (wpnWheelOpen) socialWheelOpen = false;
+  renderWpnWheelOverlay();
+  renderSocialWheelOverlay();
+}
+
+function toggleSocialWheel() {
+  socialWheelOpen = !socialWheelOpen;
+  if (socialWheelOpen) wpnWheelOpen = false;
+  renderWpnWheelOverlay();
+  renderSocialWheelOverlay();
+}
+
 function setupOverlay() {
+  const phoneEl = document.getElementById('phone');
+  if (phoneEl) {
+    phoneEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const act = btn.dataset.act;
+      if (act === 'phoneTransfer') {
+        const toEl = document.getElementById('phoneTo');
+        const amtEl = document.getElementById('phoneAmt');
+        if (typeof phoneAct === 'function') phoneAct('phoneTransfer', toEl ? toEl.value : '', amtEl ? amtEl.value : '');
+        renderPhoneOverlay();
+        return;
+      }
+      if (act === 'phoneClose') { phoneOpen = false; renderPhoneOverlay(); return; }
+      if (act === 'phoneRide') {
+        if (typeof phoneAct === 'function') phoneAct('phoneRide', btn.dataset.id);
+        phoneOpen = false; renderPhoneOverlay(); return;
+      }
+      if (typeof phoneAct === 'function') phoneAct(act, btn.dataset.id);
+      renderPhoneOverlay();
+    });
+  }
+
+  const wpnWheelEl = document.getElementById('wpnWheel');
+  if (wpnWheelEl) {
+    wpnWheelEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const act = btn.dataset.act;
+      if (act === 'wpnSelect') {
+        if (typeof selectWeapon === 'function') selectWeapon(btn.dataset.id);
+        renderWpnWheelOverlay();
+      } else if (act === 'wpnReload') {
+        if (typeof beginReload === 'function') beginReload();
+        renderWpnWheelOverlay();
+      } else if (act === 'wpnClean') {
+        if (typeof cleanWeapon === 'function') cleanWeapon();
+        renderWpnWheelOverlay();
+      } else if (act === 'wpnToTrunk') {
+        // heavy gear can be stored in the car trunk
+        if (typeof moveWeaponToTrunk === 'function') {
+          let id = null;
+          if (typeof weaponState !== 'undefined') id = weaponState.selected;
+          moveWeaponToTrunk(id);
+        }
+        renderWpnWheelOverlay();
+      } else if (act === 'wpnFromTrunk') {
+        if (typeof takeWeaponFromTrunk === 'function') {
+          let id = null;
+          if (typeof weaponState !== 'undefined') id = weaponState.selected;
+          takeWeaponFromTrunk(id);
+        }
+        renderWpnWheelOverlay();
+      } else if (act === 'wpnGunsmith') {
+        if (typeof upgradeWeapon === 'function') upgradeWeapon();
+        if (typeof showToast === 'function') showToast('WEAPON SERVICED — DARRA WORKSHOP');
+        renderWpnWheelOverlay();
+      } else if (act === 'wpnClose') {
+        wpnWheelOpen = false; renderWpnWheelOverlay();
+      }
+    });
+  }
+  const socialWheelEl = document.getElementById('socialWheel');
+  if (socialWheelEl) {
+    socialWheelEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const act = btn.dataset.act;
+      if (act === 'social') {
+        if (typeof socialAct === 'function') socialAct(btn.dataset.id);
+        socialWheelOpen = false; renderSocialWheelOverlay();
+      } else if (act === 'socialClose') {
+        socialWheelOpen = false; renderSocialWheelOverlay();
+      }
+    });
+  }
+
   overlay.addEventListener('click', (e) => {
     const tabBtn = e.target.closest('[data-tab]');
     if (tabBtn && state === 'paused') {

@@ -353,6 +353,7 @@ function collideCar() {
         beep(70, 0.2, 0.12, 'sawtooth');
         emitSparks(c.x, 0.55, c.z, impact > 16 ? 18 : 9, 0xffbe55);
         emitSmoke(c.x, 0.7, c.z, 2, 0x5a5650, 0.9);
+        if (typeof crowdReaction === 'function') crowdReaction(c.x, c.z, 'accident', 28); // gather + flee
       }
     }
   }
@@ -381,6 +382,7 @@ function collideTraffic() {
       camShake = 0.35;
       beep(90, 0.12, 0.08, 'square');
       emitSparks(x, 0.5, z, 8, 0xffc266);
+      if (typeof crowdReaction === 'function') crowdReaction(x, z, 'accident', 24);
       t.pos -= t.dir * 1.4;
     }
   }
@@ -407,7 +409,8 @@ function updateFoot(dt, inp) {
     mx /= mag;
     mz /= mag;
     const sprint = keys.has('ShiftLeft') || keys.has('ShiftRight');
-    const speed = sprint ? 7.4 : 4.9;
+    const cover = keys.has('KeyZ');       // low cover / blend-into-crowd stealth
+    const speed = (sprint ? 7.4 : 4.9) * (cover ? 0.42 : 1);
     foot.x += mx * speed * dt;
     foot.z += mz * speed * dt;
     foot.heading = Math.atan2(mx, mz);
@@ -642,7 +645,8 @@ function updateCamera(dt) {
     const narrow = clamp((1.45 - aspect) / 0.45, 0, 1);
     const speedT = clamp(spd / spec.max, 0, 1.6);
     const dist = (spec.camDist + spd * 0.06) * (1 + narrow * 0.28);
-    const height = spec.camH + spd * 0.012 + narrow * 0.55;
+    const height = spec.camH + spd * 0.012 + narrow * 0.55 -
+      ((typeof vehicleDuck !== 'undefined' && vehicleDuck) ? 0.42 : 0);   // duck below dashboard
 
     const desired = new THREE.Vector3(
       pc.x - fwdX * dist,
@@ -692,7 +696,8 @@ function updateCamera(dt) {
     camShakeTime += dt * 30;
     const reduceMotion =
       typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const strength = reduceMotion ? 0.3 : 1;
+    const ducked = typeof vehicleDuck !== 'undefined' && vehicleDuck;
+    const strength = (reduceMotion ? 0.3 : 1) * (ducked ? 0.4 : 1);
     const shake = camShake * camShake * strength;
     camera.position.x += Math.sin(camShakeTime * 1.7) * shake * 0.32;
     camera.position.y += Math.sin(camShakeTime * 2.3) * shake * 0.2;

@@ -36,6 +36,42 @@ const VEHICLE_SPECS = {
     turn: 2.9, driftTurn: 3.4, grip: 13, driftGrip: 2.6,
     health: 65, camDist: 8.0, camH: 3.5, r: 1.65
   },
+  qingqi: {
+    name: 'Qingqi Rickshaw', urdu: 'قینقی', cls: 'three-wheeler',
+    len: 3.25, wid: 1.5, max: 22, nitroMax: 32, accel: 11, nitroAccel: 18,
+    turn: 3.0, driftTurn: 3.5, grip: 12.5, driftGrip: 2.5,
+    health: 70, camDist: 8.0, camH: 3.5, r: 1.68, handPainted: true
+  },
+  cd70: {
+    name: 'Honda CD 70', urdu: 'سی ڈی ٧٠', cls: 'motorcycle',
+    len: 1.95, wid: 0.72, max: 32, nitroMax: 45, accel: 16, nitroAccel: 24,
+    turn: 3.4, driftTurn: 3.9, grip: 11.5, driftGrip: 2.2,
+    health: 42, camDist: 6.8, camH: 3.0, r: 1.05, laneSplitting: true
+  },
+  cg125: {
+    name: 'Honda CG 125', urdu: 'سی جی ١٢٥', cls: 'motorcycle',
+    len: 2.05, wid: 0.76, max: 34, nitroMax: 48, accel: 15.5, nitroAccel: 24,
+    turn: 3.3, driftTurn: 3.8, grip: 11.4, driftGrip: 2.2,
+    health: 48, camDist: 6.9, camH: 3.0, r: 1.08, laneSplitting: true
+  },
+  vigo: {
+    name: 'Toyota Vigo', urdu: 'ویگو', cls: 'pickup',
+    len: 5.15, wid: 1.95, max: 34, nitroMax: 50, accel: 12.8, nitroAccel: 22,
+    turn: 1.9, driftTurn: 2.5, grip: 10.2, driftGrip: 1.7,
+    health: 195, camDist: 10.4, camH: 4.3, r: 2.45, colorPreferred: 0x111111
+  },
+  revo: {
+    name: 'Toyota Revo', urdu: 'ریوو', cls: 'pickup',
+    len: 5.2, wid: 1.98, max: 34, nitroMax: 50, accel: 12.8, nitroAccel: 22,
+    turn: 1.88, driftTurn: 2.45, grip: 10.1, driftGrip: 1.68,
+    health: 205, camDist: 10.5, camH: 4.35, r: 2.48, colorPreferred: 0x111111
+  },
+  bedford: {
+    name: 'Hand-Painted Bedford Truck', urdu: 'بیڈفورڈ', cls: 'truck',
+    len: 8.4, wid: 2.45, max: 24, nitroMax: 34, accel: 7.5, nitroAccel: 12,
+    turn: 1.3, driftTurn: 1.65, grip: 9.2, driftGrip: 1.6,
+    health: 300, camDist: 13.0, camH: 5.4, r: 3.3, handPainted: true
+  },
   bus: {
     name: 'Daewoo Coach', urdu: 'بس', cls: 'bus',
     len: 9.0, wid: 2.5, max: 26, nitroMax: 36, accel: 6.8, nitroAccel: 12,
@@ -246,6 +282,28 @@ function buildRickshaw(bodyG, bodyMat, tailMat, spec) {
   addBox(bodyG, matBlack, W * 0.9, 0.14, 0.12, 0, 0.5, L / 2 - 0.05);
 }
 
+function buildMotorcycle(bodyG, bodyMat, tailMat, spec) {
+  const W = spec.wid, L = spec.len;
+  // frame
+  addBox(bodyG, matBlack, W * 0.22, 0.22, L * 0.72, 0, 0.55, 0);
+  addBox(bodyG, bodyMat, W * 0.5, 0.26, L * 0.34, 0, 0.72, -L * 0.05);
+  // fuel tank + seat
+  addBox(bodyG, bodyMat, W * 0.55, 0.24, L * 0.28, 0, 0.86, -L * 0.04);
+  addBox(bodyG, matBlack, W * 0.5, 0.12, L * 0.32, 0, 0.9, -L * 0.32);
+  // fork + handlebar
+  addBox(bodyG, matChrome, W * 0.12, 0.5, 0.12, 0, 0.62, L * 0.38);
+  addBox(bodyG, matBlack, W * 0.95, 0.06, 0.06, 0, 0.92, L * 0.42);
+  // headlight
+  const hl = new THREE.Mesh(new THREE.CircleGeometry(0.13, 12), matHeadlight);
+  hl.position.set(0, 0.78, L / 2 + 0.02); bodyG.add(hl);
+  // tail light
+  const tl = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.05), tailMat);
+  tl.position.set(0, 0.66, -L / 2 + 0.02); bodyG.add(tl);
+  // foot pegs + kickstand
+  addBox(bodyG, matBlack, W * 0.5, 0.04, 0.12, 0, 0.34, -0.1);
+  addBox(bodyG, matBlack, 0.06, 0.28, 0.05, W * 0.25, 0.3, -0.15);
+}
+
 function buildBus(bodyG, bodyMat, tailMat, spec) {
   const W = spec.wid, L = spec.len;
   addBox(bodyG, bodyMat, W, 1.0, L, 0, 0.95, 0);
@@ -310,11 +368,32 @@ function createVehicle(type, color, opts) {
     frontWheels.push(addWheel(g, wheels, -W / 2 + 0.04, wy, L * 0.32, 1.22));
     addWheel(g, wheels, W / 2 - 0.04, wy, -L * 0.32, 1.22);
     addWheel(g, wheels, -W / 2 + 0.04, wy, -L * 0.32, 1.22);
-  } else if (type === 'rickshaw') {
+  } else if (type === 'rickshaw' || type === 'qingqi') {
     buildRickshaw(bodyG, bodyMat, tailMat, spec);
     frontWheels.push(addWheel(g, wheels, 0, 0.38, L * 0.42, 0.85));
     addWheel(g, wheels, W / 2 - 0.08, 0.36, -L * 0.28, 0.85);
     addWheel(g, wheels, -W / 2 + 0.08, 0.36, -L * 0.28, 0.85);
+  } else if (type === 'cd70' || type === 'cg125') {
+    buildMotorcycle(bodyG, bodyMat, tailMat, spec);
+    const wy = 0.38;
+    frontWheels.push(addWheel(g, wheels, 0, wy, L * 0.38, 0.72));
+    addWheel(g, wheels, 0, wy, -L * 0.38, 0.72);
+  } else if (type === 'vigo' || type === 'revo') {
+    buildHilux(bodyG, bodyMat, tailMat, spec);
+    const wy = 0.5;
+    frontWheels.push(addWheel(g, wheels, W / 2 - 0.04, wy, L * 0.32, 1.16));
+    frontWheels.push(addWheel(g, wheels, -W / 2 + 0.04, wy, L * 0.32, 1.16));
+    addWheel(g, wheels, W / 2 - 0.04, wy, -L * 0.31, 1.16);
+    addWheel(g, wheels, -W / 2 + 0.04, wy, -L * 0.31, 1.16);
+  } else if (type === 'bedford') {
+    buildBus(bodyG, bodyMat, tailMat, spec);   // reuse large body; truck readability
+    const wy = 0.52;
+    frontWheels.push(addWheel(g, wheels, W / 2 - 0.06, wy, L * 0.34, 1.3));
+    frontWheels.push(addWheel(g, wheels, -W / 2 + 0.06, wy, L * 0.34, 1.3));
+    for (const z of [-L * 0.28, -L * 0.38]) {
+      addWheel(g, wheels, W / 2 - 0.06, wy, z, 1.3);
+      addWheel(g, wheels, -W / 2 + 0.06, wy, z, 1.3);
+    }
   } else if (type === 'bus') {
     buildBus(bodyG, bodyMat, tailMat, spec);
     const wy = 0.52;

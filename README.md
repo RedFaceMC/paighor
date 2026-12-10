@@ -37,6 +37,12 @@ paighor/
 | Shift | Nitro (drive) / sprint (foot) |
 | Space | Handbrake drift |
 | E | Get out / steal the nearest parked car |
+| F | Attack with selected weapon |
+| Q | Weapon wheel (ammo · condition · carry · reload/clean) |
+| I | Social interaction wheel (greet · bargain · intimidate · defuse) |
+| C | Smartphone (contacts · rides · wallet · pins · photo) |
+| Z | Low cover / blend in crowds (foot; slower movement; less heat) |
+| L | Load-shedding darkness toggle (stealth) |
 | T | Travel between districts (also MAP on touch) |
 | M | City atlas (map + district guide) |
 | Enter | Start story / continue run |
@@ -53,7 +59,7 @@ legend. Progress saves automatically after each story stage
 
 ## Implemented
 
-- Procedural 8x8 block city: tiled sidewalks, zebra crossings, stop bars,
+- Procedural 12x12 block city: tiled sidewalks, zebra crossings, stop bars,
   double-yellow avenues, tyre wear, patches and manholes, parks with
   ponds, plazas with fountains, ~300 buildings with shopfront, balcony,
   AC-unit and grime detail, street lamps, trees, bazaar awnings and stalls.
@@ -67,6 +73,50 @@ legend. Progress saves automatically after each story stage
   idle sway, hats and watching behaviour.
 - Full city map (M) with area labels, legend, live traffic, parked cars,
   mission, police and a compass; minimap gains traffic, view cone and N.
+- **Living world:** contextual crowd reactions (accident gathering,
+  street-fight onlookers + smartphone recording, khokha haggling,
+  scattering on gunfire, panic on vehicle hits); daily routines keyed
+  to time-of-day (morning nashta/dhaba, afternoon bazaar, late-night
+  chai stalls); kids, elders, joggers, standers, vendors; crowd
+  avoidance; panic/flee; smart NPC kinds.
+- **Tiered wanted:** Traffic Wardens → Dolphin Patrol → Eagle Patrol →
+  Elite Force → Elite 4x4 + Tactical units; flashing police, speed
+  scaling, spawn counts; Safe City heat.
+- **Weapons & combat** (`js/weapons.js`):
+  * Concealed sidearms (max two on-body): **TT Pistol (30 Bore)**,
+    **9mm Semi-Auto (Glock / Zigana style)**, **Snub-Nose Revolver**.
+  * Long guns (slung over shoulder / chadar-duffel / vehicle trunk;
+    exposed rifle in markets / checkpoints raises wanted): **AK-47 /
+    Type 56** (wood / folding stock variants; dust + mud tolerant),
+    **12-Gauge Pump-Action Shotgun**, **Bolt-Action Hunting Rifle**,
+    **MP5**.
+  * Melee / improvised: **Danda**, **Iron Rod**, **Peshawari Chaku**,
+    **Tire Iron / Wrench**.
+  * Throwables: **Firecrackers (Patakhas)** sound distractions,
+    **Molotov Cocktails** area denial, **Tear Gas / Smoke**.
+  * Ballistic-style hitscan cones, shotgun pellets, per-weapon damage,
+    range, recoil, spread, magazine + reserve, reload time, cooldown,
+    loudness; condition 0..100 + dust; **jams** cleared at `CLEAN` or
+    **DARRA GUNSMITH** (Darra Adam Khel workshop style); `snub`
+    revolver has zero jamming risk; slower reload on `snub`; heavy
+    stopping power on `tt_pistol`; low recoil on `glock`; `ak47` heavy
+    damage; `shotgun` close-range spread in galis; `hunting` rooftops
+    + mountain passes; `mp5` tactical squads.
+  * Gritty street brawling building blocks: in-front melee hitscan,
+    grappling/counters/environmental takedowns are extension points;
+    currently `F` strikes/shoots/throws; `F` + melee silent takedowns
+    with `chaku`; condition/dust tracked.
+  * **Cultural stealth:** `Z` low cover / blend into dense bazaar
+    crowds (slower movement; nearby crowd reduces heat gain); `L`
+    toggles load-shedding darkness; panic reaction channels; ambient
+    noise (generators, wedding fireworks / `firecracker`) for shot
+    timing. Silent takedowns with `chaku`; cover transitions are
+    simplified rather than full animated ledge mantling.
+- **Smartphone** (`js/phone.js`, `C`): mission contacts, phone
+  numbers, ride-hailing to districts, **Easypaisa / JazzCash** wallet
+  transfers (local cash checks + transaction log), map pins
+  (mission / here / landmark + custom), photo mode (`renderer`
+  canvas `toDataURL`, browser PNG download).
 - Four distinct districts with their own skyline palette, haze, ground,
   traffic/pedestrian density, landmark and mission payout. Travel keeps
   your cash and current car:
