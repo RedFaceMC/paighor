@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PAIGHOR — Display Check</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: #0b0e13;
+    color: #eef3fa;
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: 18px 16px 40px;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 24px; letter-spacing: .12em; margin: 0 0 2px; color: #ffd27a; }
+  h1 small { display: block; font-size: 12px; letter-spacing: .28em; color: #8fa2b8; margin-top: 4px; }
+  h2 { font-size: 13px; letter-spacing: .16em; color: #9fb0c4; margin: 26px 0 8px; text-transform: uppercase; }
+  .lead { color: #b9c8d9; margin: 10px 0 0; }
+  .strip {
+    height: 76px; border-radius: 12px; margin: 8px 0 0;
+    border: 1px solid rgba(255,255,255,.14);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; letter-spacing: .1em; color: #06131a;
+    background: linear-gradient(90deg, #ff7a3c, #ffd27a, #6ef0c8, #57a9ff);
+  }
+  .strip.dark { color: #cfe0f5; background: #05070b; }
+  .row {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,.07);
+    font-size: 13px;
+  }
+  .row:first-child { border-top: 1px solid rgba(255,255,255,.07); }
+  .row b { font-weight: 600; color: #c9d7e7; }
+  .ok { color: #7ff0a8; font-weight: 800; }
+  .bad { color: #ff8f8f; font-weight: 800; }
+  .warn { color: #ffd27a; font-weight: 800; }
+  .panel { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09); border-radius: 14px; overflow: hidden; }
+  .note { color: #93a6bb; font-size: 12px; margin-top: 10px; }
+  #err {
+    display: none; margin-top: 16px; padding: 12px 14px; border-radius: 12px;
+    background: rgba(255,80,80,.12); border: 1px solid rgba(255,120,120,.4);
+    color: #ffb3b3; white-space: pre-wrap; font: 12px/1.4 ui-monospace, monospace;
+  }
+  .btn {
+    display: inline-block; margin-top: 18px; padding: 12px 22px; border-radius: 999px;
+    background: linear-gradient(180deg, #ffe08a, #ffb84d); color: #1a1206;
+    font-weight: 900; letter-spacing: .08em; border: 0; font-size: 14px;
+  }
+  .mono { font-family: ui-monospace, monospace; font-size: 11px; color: #8fa2b8; }
+</style>
+</head>
+<body>
+<noscript>
+  <div style="padding:16px;border:1px solid #ff8f8f;border-radius:12px;background:rgba(255,80,80,.12);color:#ffb3b3;font:15px/1.5 system-ui,sans-serif">
+    <b>JavaScript is OFF in this preview.</b><br>
+    PAIGHOR needs JavaScript. Open this file in Chrome or another normal browser tab.
+  </div>
+</noscript>
+
+<div class="wrap">
+  <h1>PAIGHOR <small>DISPLAY CHECK · پیغور</small></h1>
+  <p class="lead">This tiny page tests whether the preview can run the game. You should see color and animation below.</p>
+
+  <h2>1 · Canvas 2D</h2>
+  <canvas id="c2d" class="strip dark" width="600" height="76">2D canvas placeholder</canvas>
+
+  <h2>2 · WebGL (needed for the 3D city)</h2>
+  <canvas id="cgl" class="strip dark" width="600" height="76">WebGL placeholder</canvas>
+
+  <h2>3 · Diagnostics</h2>
+  <div class="panel" id="rows">
+    <div class="row"><b>Page loaded</b><span class="ok" id="r-page">YES</span></div>
+  </div>
+
+  <div id="err"></div>
+
+  <button class="btn" onclick="location.reload()">RELOAD CHECK</button>
+
+  <p class="note">
+    If both strips animate but the full game stays blank, tell me — the problem is in the game build, not the preview.
+    If these strips stay empty, the preview cannot run WebGL/canvas and we switch to a lighter render mode.
+  </p>
+  <p class="mono" id="ua"></p>
+</div>
+
+<script>
+(function () {
+  var rows = document.getElementById('rows');
+  var errBox = document.getElementById('err');
+
+  function fail(e) {
+    errBox.style.display = 'block';
+    errBox.textContent = 'ERROR: ' + (e && e.stack ? e.stack : e);
+  }
+  window.addEventListener('error', function (e) {
+    if (e && e.message) fail(e.error || e.message);
+  });
+
+  function row(name, value, cls) {
+    var d = document.createElement('div');
+    d.className = 'row';
+    var b = document.createElement('b');
+    b.textContent = name;
+    var s = document.createElement('span');
+    s.className = cls || '';
+    s.textContent = value;
+    d.appendChild(b); d.appendChild(s);
+    rows.appendChild(d);
+    return s;
+  }
+  var fpsEl = null;
+
+  try {
+    document.getElementById('ua').textContent = navigator.userAgent;
+    row('Viewport', window.innerWidth + ' x ' + window.innerHeight);
+    row('Pixel ratio', String(window.devicePixelRatio || 1));
+    row('requestAnimationFrame', typeof requestAnimationFrame === 'function' ? 'YES' : 'NO', typeof requestAnimationFrame === 'function' ? 'ok' : 'bad');
+
+    // ---- 2D test : animated scrolling checker ----
+    var c2 = document.getElementById('c2d');
+    var g2 = c2.getContext('2d');
+    if (!g2) {
+      row('Canvas 2D context', 'UNAVAILABLE', 'bad');
+    } else {
+      row('Canvas 2D context', 'OK', 'ok');
+      var tick = 0;
+      (function draw2() {
+        tick++;
+        var w = c2.width, h = c2.height, s = 38;
+        for (var y = 0; y < h; y += s) {
+          for (var x = ((tick / 2) % (s * 2)) - s * 2; x < w; x += s) {
+            g2.fillStyle = (((x / s | 0) + (y / s | 0)) & 1) ? '#16324a' : '#57a9ff';
+            g2.fillRect(x, y, s, s);
+          }
+        }
+        g2.fillStyle = '#04121c';
+        g2.font = '900 20px system-ui, sans-serif';
+        g2.textAlign = 'center';
+        g2.textBaseline = 'middle';
+        g2.fillText('2D CANVAS WORKS', w / 2, h / 2);
+        requestAnimationFrame(draw2);
+      })();
+    }
+
+    // ---- WebGL test ----
+    var c3 = document.getElementById('cgl');
+    var gl = null, label = 'NONE';
+    try { gl = c3.getContext('webgl2'); if (gl) label = 'WebGL 2'; } catch (e) { }
+    if (!gl) {
+      try { gl = c3.getContext('webgl') || c3.getContext('experimental-webgl'); if (gl) label = 'WebGL 1'; } catch (e) { }
+    }
+    if (!gl) {
+      row('WebGL context', 'UNAVAILABLE', 'bad');
+      c3.style.background = '#2a0d0d';
+      var bg = c3.getContext('2d');
+      if (bg) {
+        bg.fillStyle = '#ff8f8f';
+        bg.font = '900 18px system-ui, sans-serif';
+        bg.textAlign = 'center';
+        bg.fillText('NO WEBGL IN THIS PREVIEW', 300, 44);
+      }
+    } else {
+      row('WebGL context', label, 'ok');
+      try {
+        var dbg = gl.getExtension('WEBGL_debug_renderer_info');
+        if (dbg) {
+          row('GPU', String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)).slice(0, 46));
+          row('Vendor', String(gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL)).slice(0, 40));
+        }
+      } catch (e) { }
+      row('Max texture', String(gl.getParameter(gl.MAX_TEXTURE_SIZE)));
+      try {
+        row('WebGL2 features', gl instanceof WebGL2RenderingContext ? 'native' : 'fallback');
+      } catch (e) { }
+
+      var t0 = performance.now();
+      var frames = 0, last = t0;
+      (function drawGL(now) {
+        frames++;
+        now = now || performance.now();
+        var hue = ((now - t0) / 1000) % 1;
+        gl.viewport(0, 0, c3.width, c3.height);
+        gl.clearColor(0.06 + 0.25 * hue, 0.45, 0.75 - 0.3 * hue, 1);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        if (now - last > 1000) {
+          var f = Math.round(frames * 1000 / (now - last));
+          if (!fpsEl) fpsEl = row('Render loop', f + ' fps', 'ok');
+          else fpsEl.textContent = f + ' fps';
+          frames = 0; last = now;
+        }
+        requestAnimationFrame(drawGL);
+      })(t0);
+    }
+
+    row('Inline script size', document.documentElement.innerHTML.length + ' chars');
+  } catch (e) {
+    fail(e);
+  }
+})();
+</script>
+</body>
+</html>
