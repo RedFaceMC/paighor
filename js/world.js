@@ -196,6 +196,7 @@ function makeGroundTexture(baseColor, mul) {
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(26, 26);
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
   return t;
 }
 
