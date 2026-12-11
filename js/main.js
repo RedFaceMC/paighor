@@ -1340,7 +1340,7 @@ function updatePeds(dt) {
 function syncRegionHUD() {
   const w = region.weather === 'rain' ? ' · RAIN'
     : region.weather === 'snow' ? ' · SNOW' : '';
-  elRegion.textContent = region.name + ' · ' + region.urdu + w;
+  elRegion.textContent = region.name.toUpperCase() + ' // ' + region.urdu + ' • ' + (region.weather === 'rain' ? 'RAIN' : region.weather === 'snow' ? 'SNOW' : 'CLEAR');
   document.body.dataset.region = region.id;
   if (document.documentElement && document.documentElement.style) {
     document.documentElement.style.setProperty('--region-top', '#' + region.env.top.toString(16).padStart(6, '0'));
@@ -1587,6 +1587,10 @@ function updateHUD(dt) {
   }
 
   if (btnExit) btnExit.textContent = mode === 'car' ? 'EXIT' : 'ENTER';
+  const speedoEl = document.getElementById('speedo');
+  if (speedoEl) speedoEl.style.display = mode === 'car' ? '' : 'none';
+  const vehControlsEl = document.getElementById('vehControls');
+  if (vehControlsEl) vehControlsEl.style.display = mode === 'car' ? '' : 'none';
 
   const ctx = getContextAction();
   if (ctx) {
@@ -1597,6 +1601,7 @@ function updateHUD(dt) {
     elPrompt.innerHTML = '';
   }
 
+  document.body.classList.toggle('wanted', wanted > 0.5);
   drawCompass();
 
   mmAcc += dt;
@@ -2016,6 +2021,90 @@ function toggleBigMap() {
   if (state === 'playing') openBigMap();
 }
 
+function drawAtlasMap(ctx, cv) {
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0,0,W,H);
+  // background
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#14202a'); g.addColorStop(1,'#0b1218');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  // terrain hints
+  ctx.fillStyle = 'rgba(72,110,78,0.25)';
+  ctx.beginPath(); ctx.moveTo(W*0.45, H*0.05); ctx.lineTo(W*0.78, H*0.02); ctx.lineTo(W*0.82, H*0.28); ctx.lineTo(W*0.55, H*0.28); ctx.closePath(); ctx.fill(); // Margalla
+  ctx.fillStyle = 'rgba(120,150,170,0.18)';
+  ctx.beginPath(); ctx.moveTo(W*0.62,H*0.18); ctx.lineTo(W*0.95,H*0.05); ctx.lineTo(W*0.98,H*0.45); ctx.lineTo(W*0.72,H*0.42); ctx.closePath(); ctx.fill(); // Hazara
+  ctx.fillStyle = 'rgba(70,140,200,0.10)'; ctx.fillRect(W*0.02,H*0.2,W*0.12,H*0.6); // Indus hint
+
+  const pos = {
+    peshawar:  {x:W*0.16, y:H*0.42, w:W*0.20, h:H*0.26, color:'#8a7a5a'},
+    islamabad: {x:W*0.45, y:H*0.40, w:W*0.20, h:H*0.20, color:'#6fa36a'},
+    rawalpindi:{x:W*0.46, y:H*0.62, w:W*0.18, h:H*0.18, color:'#a07a5a'},
+    mansehra:  {x:W*0.70, y:H*0.18, w:W*0.20, h:H*0.22, color:'#7ea0a8'}
+  };
+
+  function center(p){ return {x:p.x+p.w/2, y:p.y+p.h/2}; }
+  // roads
+  ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 4; ctx.setLineDash([10,8]);
+  const P = center(pos.peshawar), I = center(pos.islamabad), R = center(pos.rawalpindi), M = center(pos.mansehra);
+  ctx.beginPath(); ctx.moveTo(P.x,P.y); ctx.lineTo(I.x,I.y); ctx.stroke(); // M-1
+  ctx.strokeStyle = '#9ca3af'; ctx.beginPath(); ctx.moveTo(R.x,R.y); ctx.lineTo(I.x,I.y); ctx.stroke(); // GT road
+  ctx.strokeStyle = '#60a5fa'; ctx.beginPath(); ctx.moveTo(I.x,I.y); ctx.lineTo(M.x,M.y); ctx.stroke(); // N-15
+  ctx.setLineDash([]);
+
+  // labels for roads
+  ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#f6d58a';
+  ctx.fillText('M-1 Motorway', (P.x+I.x)/2 - 30, (P.y+I.y)/2 - 10);
+  ctx.fillStyle = '#d1d5db'; ctx.fillText('GT Road / N-5', R.x - 20, (R.y+I.y)/2 + 18);
+  ctx.fillStyle = '#93c5fd'; ctx.fillText('Hazara (N-15)', (I.x+M.x)/2 - 10, (I.y+M.y)/2 - 10);
+
+  // districts
+  REGION_ORDER.forEach((id) => {
+    const p = pos[id]; const r = REGIONS[id]; const active = id === region.id;
+    ctx.fillStyle = active ? 'rgba(16,185,129,0.18)' : 'rgba(255,255,255,0.04)';
+    ctx.strokeStyle = active ? '#10B981' : 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = active ? 2.5 : 1.2;
+    roundRect(ctx,p.x,p.y,p.w,p.h,10,true,true);
+    // inner grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 1;
+    for(let i=1;i<4;i++){ ctx.beginPath(); ctx.moveTo(p.x+i*p.w/4,p.y+8); ctx.lineTo(p.x+i*p.w/4,p.y+p.h-8); ctx.stroke(); }
+    for(let i=1;i<3;i++){ ctx.beginPath(); ctx.moveTo(p.x+8,p.y+i*p.h/3); ctx.lineTo(p.x+p.w-8,p.y+i*p.h/3); ctx.stroke(); }
+    // label
+    ctx.fillStyle = '#f7fafc'; ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(r.name.toUpperCase(), p.x + 10, p.y + 24);
+    ctx.fillStyle = '#d7c28a'; ctx.font = '12px sans-serif';
+    ctx.fillText(r.urdu, p.x + 10, p.y + 42);
+    ctx.fillStyle = '#aebacc'; ctx.font = '10px sans-serif';
+    ctx.fillText(r.landmarkName, p.x + 10, p.y + p.h - 10);
+    // landmark icon
+    ctx.fillStyle = '#F59E0B'; ctx.beginPath(); ctx.arc(p.x+p.w-16,p.y+18,5,0,Math.PI*2); ctx.fill();
+  });
+
+  // player / mission markers
+  const cp = pos[region.id]; const cc = center(cp);
+  // mission marker in current district (approximate)
+  if (missionMarker) {
+    const mx = cc.x + (missionMarker.x / (CITY.half*2)) * cp.w * 0.6;
+    const my = cc.y + (missionMarker.z / (CITY.half*2)) * cp.h * 0.6;
+    ctx.fillStyle = '#EF4444'; ctx.beginPath(); ctx.arc(mx,my,6,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth=1.5; ctx.stroke();
+  }
+  // player
+  const px = cc.x + (playerPosition().x / (CITY.half*2)) * cp.w * 0.6;
+  const py = cc.y + (playerPosition().z / (CITY.half*2)) * cp.h * 0.6;
+  ctx.save(); ctx.translate(px,py); ctx.rotate(-playerYaw);
+  ctx.fillStyle = '#10B981'; ctx.beginPath(); ctx.moveTo(0,-9); ctx.lineTo(6,8); ctx.lineTo(0,5); ctx.lineTo(-6,8); ctx.closePath(); ctx.fill();
+  ctx.restore();
+
+  // legend note
+  ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.font = '11px sans-serif';
+  ctx.fillText('Gold dot = landmark · Green arrow = you · Red dot = objective', 14, H - 14);
+}
+
+function roundRect(ctx,x,y,w,h,r,fill,stroke){
+  ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+  if(fill) ctx.fill(); if(stroke) ctx.stroke();
+}
+
 function drawMapTo(ctx, cv) {
   if (!ctx || !cv) return;
   const s = cv.width;
@@ -2358,12 +2447,13 @@ function updateCarHeadlight() {
 function pauseTabsHTML(active) {
   const tabs = [
     ['overview', 'RESUME'],
-    ['map', 'CITY MAP'],
-    ['missions', 'STORY'],
-    ['controls', 'CONTROLS'],
+    ['map', 'MAP'],
+    ['missions', 'STORY / CONTRACTS'],
+    ['stats', 'STATS'],
+    ['phone', 'PHONE'],
     ['settings', 'SETTINGS'],
     ['inventory', 'INVENTORY'],
-    ['quit', 'QUIT TO MENU']
+    ['quit', 'QUIT']
   ];
   return tabs.map(([id, label]) =>
     '<button class="pause-tab' + (id === active ? ' active' : '') + '" data-tab="' + id + '">' + label + '</button>'
@@ -2421,14 +2511,32 @@ function pauseOverviewHTML() {
 }
 
 function pauseMapHTML() {
+  const legend = [
+    ['#F59E0B','Safehouse'],['#EF4444','Story Mission'],['#10B981','Free-Roam Contract'],
+    ['#fbbf24','Chai Dhaba / Food'],['#a78bfa','Mechanic / Garage'],['#60a5fa','Weapon Dealer'],['#38bdf8','Safe City Police']
+  ].map(([c,l]) => '<div class="legend-row"><i style="background:'+c+'"></i><span>'+l+'</span></div>').join('');
+  const cards = REGION_ORDER.map((id) => {
+    const r = REGIONS[id];
+    const current = id === region.id;
+    return '<button class="travel-card'+(current?' current':'')+'" data-travel="'+id+'" style="text-align:left">' +
+      '<b>'+r.name+'</b><span>'+r.urdu+'</span><small>'+(current?'CURRENT LOCATION':'CLICK TO TRAVEL')+'</small></button>';
+  }).join('');
   return (
-    '<div class="pause-eyebrow">CITY MAP · ' + region.name + '</div>' +
-    '<h2 class="pause-title" style="font-size:24px">' + region.landmarkName + '</h2>' +
-    '<p class="pause-copy" style="margin-bottom:10px">' + region.tag + ' · ' + mapWeatherWord() + ' · ' + storyCompleted() + '/' + storyTotal() + ' chapters cleared.</p>' +
-    '<div class="pause-map-wrap"><canvas id="pauseMap" width="640" height="640"></canvas></div>' +
+    '<div class="pause-eyebrow">UNIFIED 4-DISTRICT ATLAS · ' + region.name + '</div>' +
+    '<h2 class="pause-title" style="font-size:24px">PAIGHOR MAP</h2>' +
+    '<p class="pause-copy" style="margin-bottom:10px">Islamabad · Rawalpindi · Peshawar · Mansehra connected by M-1 / GT Road / N-15. Click a district to travel.</p>' +
+    '<div class="atlas-layout">' +
+      '<aside class="atlas-legend"><div class="pause-section" style="margin-top:0">LEGEND</div>' + legend +
+        '<div class="pause-section">ROUTES</div><div class="legend-row"><i style="background:#f59e0b"></i><span>M-1 Motorway</span></div>' +
+        '<div class="legend-row"><i style="background:#9ca3af"></i><span>GT Road / N-5</span></div>' +
+        '<div class="legend-row"><i style="background:#60a5fa"></i><span>Hazara / N-15</span></div>' +
+      '</aside>' +
+      '<div class="pause-map-wrap atlas-map-wrap"><canvas id="pauseMap" width="760" height="520"></canvas></div>' +
+    '</div>' +
+    '<div class="pause-section">DISTRICTS</div>' +
+    '<div class="travel-grid">' + cards + '</div>' +
     '<div class="pause-actions" style="margin-top:12px">' +
       '<button class="btn" data-act="resume">RESUME</button>' +
-      '<button class="btn ghost" data-act="travelmenu">TRAVEL</button>' +
       '<button class="btn ghost" data-tab="missions">STORY</button>' +
     '</div>'
   );
@@ -2557,12 +2665,14 @@ function switchPauseTab(tab) {
   else if (tab === 'controls') body.innerHTML = pauseControlsHTML();
   else if (tab === 'settings') body.innerHTML = pauseSettingsHTML();
   else if (tab === 'inventory') body.innerHTML = pauseInventoryHTML();
+  else if (tab === 'stats') body.innerHTML = pauseOverviewHTML().replace('THE CITY WAITS','PLAYER STATS'); 
+  else if (tab === 'phone') { body.innerHTML = '<div class="pause-eyebrow">PHONE</div><h2 class="pause-title">SMARTPHONE</h2><p class="pause-copy">Open the in-game phone with C (or the PHONE button) during gameplay.</p><div class="pause-actions" style="margin-top:12px"><button class="btn" data-act="resume">RESUME & USE PHONE</button></div>'; }
   else if (tab === 'quit') body.innerHTML = pauseQuitHTML();
   else body.innerHTML = pauseOverviewHTML();
 
   if (tab === 'map') {
     const cv = document.getElementById('pauseMap');
-    if (cv && cv.getContext) drawMapTo(cv.getContext('2d'), cv);
+    if (cv && cv.getContext) drawAtlasMap(cv.getContext('2d'), cv);
   }
 }
 
@@ -2570,17 +2680,14 @@ function renderPauseMenu(tab) {
   const clockText = String(Math.floor(hours)).padStart(2, '0') + ':' + String(Math.floor((hours % 1) * 60)).padStart(2, '0');
   overlay.classList.remove('hidden');
   overlay.innerHTML =
-    '<div class="pause-shell">' +
-      '<aside class="pause-nav">' +
-        '<div class="pause-mark">PAIGHOR<span>پیغور · PAUSED</span></div>' +
-        pauseTabsHTML(tab) +
-        '<div class="pause-nav-foot">' +
-          '<div><b>' + region.name + '</b></div>' +
-          '<div>' + clockText + ' · ' + mapWeatherWord() + '</div>' +
-          '<div>STORY ' + storyCompleted() + '/' + storyTotal() + '</div>' +
-        '</div>' +
-      '</aside>' +
+    '<div class="pause-shell pause-rockstar">' +
+      '<div class="pause-top">' +
+        '<div class="pause-mark">PAIGHOR<span>پیغور</span></div>' +
+        '<div class="pause-top-tabs">' + pauseTabsHTML(tab) + '</div>' +
+        '<div class="pause-top-right"><b>Rs ' + Math.floor(cash).toLocaleString('en-US') + '</b><span>' + (currentMission ? currentMission.title : 'FREE ROAM') + ' · ' + region.name + '</span></div>' +
+      '</div>' +
       '<section class="pause-body" id="pauseBody"></section>' +
+      '<div class="pause-bottom-hint">[Click] Select  ·  [M / Esc] Resume  ·  [T] Travel</div>' +
     '</div>';
   switchPauseTab(tab);
 }
