@@ -3026,7 +3026,7 @@ function renderMainMenu() {
       '<div class="title-bg"></div><div class="title-fog"></div><div class="title-window"></div>' +
       '<span class="version">Ver 1.0.0</span>' +
       '<h1 class="logo">PAIGHOR</h1>' +
-      '<p class="tag">Four districts · One long road · Open-world Pakistani action-adventure</p>' +
+      '<p class="tag">KHAN · PAKISTANI OPEN-WORLD SANDBOX · 4 DISTRICTS</p>' +
       '<nav class="menu-list" aria-label="Main menu">' + items + '</nav>' +
       '<div class="menu-foot">' +
         '<span>' + (started ? 'Continue The Game From Last Saved Game' : 'Start a new PAIGHOR journey') + '</span>' +

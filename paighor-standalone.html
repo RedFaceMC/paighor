@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b0e13">
-<title>PAIGHOR — Open World</title>
+<title>PAIGHOR (پیغور) — Khan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Nastaliq+Urdu:wght@600;700&display=swap" rel="stylesheet">
 <style>
 html, body {
   margin: 0;
@@ -2154,6 +2157,39 @@ body.menu #crosshair, body.paused #crosshair{ display:none; }
   #crosshair::after{ top:6px; width:14px; }
   #crosshair i{ left:5px; top:5px; }
 }
+
+/* ===== PAIGHOR visual upgrade (fonts/tokens from HUD design) ===== */
+:root{
+  --font-display:'Chakra Petch',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  --font-urdu:'Noto Nastaliq Urdu',serif;
+  --bg-panel: rgba(12, 16, 22, 0.88);
+  --bg-panel-strong: rgba(16, 22, 30, 0.94);
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --emerald:#22c55e;
+  --gold:#f59e0b;
+  --crimson:#ef4444;
+  --sky:#38bdf8;
+}
+body, button, input, select { font-family: var(--font-display); }
+#brand, .logo, .pause-mark, .menu-label, .pause-title, #questTitle, .mission-title { font-family: var(--font-display); letter-spacing: .06em; text-transform: uppercase; }
+#cash, #speed, #gear, #clock, #questProgress, #missionDist, .money, .mono, .stat b, .pause-top-right b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+#brand span, .brand-urdu, .urdu-inline, [lang="ur"] { font-family: var(--font-urdu); }
+.hud-card, #questBox, #speedo, .pause-shell, .phone-shell, .travel-card, .settings-panel, .setting-desc, .weapon-box, #prompt {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+#prompt .k{ background: var(--gold); color:#111; }
+#cash, .emerald { color: var(--emerald); }
+#stars b.on { color: var(--crimson); }
+.pause-top-tabs .pause-tab.active{ border-bottom-color: var(--gold); color:#fff; }
+.menu-item.active .menu-label{ color: #f8d27a; }
+.menu-item.active::before{ background: var(--gold); }
+.btn, .pad, .tcorner { border:1px solid var(--border-subtle); }
+#crosshair::before,#crosshair::after{ background: rgba(248,250,252,0.85); }
+#crosshair i{ background: var(--gold); box-shadow:none; }
 
 </style>
 </head>
@@ -10550,7 +10586,7 @@ function renderMainMenu() {
       '<div class="title-bg"></div><div class="title-fog"></div><div class="title-window"></div>' +
       '<span class="version">Ver 1.0.0</span>' +
       '<h1 class="logo">PAIGHOR</h1>' +
-      '<p class="tag">Four districts · One long road · Open-world Pakistani action-adventure</p>' +
+      '<p class="tag">KHAN · PAKISTANI OPEN-WORLD SANDBOX · 4 DISTRICTS</p>' +
       '<nav class="menu-list" aria-label="Main menu">' + items + '</nav>' +
       '<div class="menu-foot">' +
         '<span>' + (started ? 'Continue The Game From Last Saved Game' : 'Start a new PAIGHOR journey') + '</span>' +
