@@ -1637,7 +1637,7 @@ function getContextAction() {
   }
   // mission marker
   if (missionMarker && Math.hypot(missionMarker.x - p.x, missionMarker.z - p.z) < 4.5) {
-    return { key: bindLabel(keybinds.interact), label: (currentMission ? currentMission.title : 'Mission'), action: 'mission' };
+    return { key: bindLabel(keybinds.interact), label: (typeof objectiveInfo === 'function' ? (objectiveInfo().title || 'Mission') : 'Mission'), action: 'mission' };
   }
   return null;
 }
@@ -2687,7 +2687,7 @@ function renderPauseMenu(tab) {
       '<div class="pause-top">' +
         '<div class="pause-mark">PAIGHOR<span>پیغور</span></div>' +
         '<div class="pause-top-tabs">' + pauseTabsHTML(tab) + '</div>' +
-        '<div class="pause-top-right"><b>Rs ' + Math.floor(cash).toLocaleString('en-US') + '</b><span>' + (currentMission ? currentMission.title : 'FREE ROAM') + ' · ' + region.name + '</span></div>' +
+        '<div class="pause-top-right"><b>Rs ' + Math.floor(cash).toLocaleString('en-US') + '</b><span>' + ((typeof storyMode!=='undefined' && storyMode && !storyDone) ? (objectiveInfo().title || 'MISSION') : 'FREE ROAM') + ' · ' + region.name + '</span></div>' +
       '</div>' +
       '<section class="pause-body" id="pauseBody"></section>' +
       '<div class="pause-bottom-hint">[Click] Select  ·  [M / Esc] Resume  ·  [T] Travel</div>' +
