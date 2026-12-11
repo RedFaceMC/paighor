@@ -1,212 +1,105 @@
-# PAIGHOR — playable vertical slice
+# PAIGHOR (پیغور) — Pakistani Open-World (Browser / Three.js)
 
-A 3D open-world browser prototype inspired by the Paighor GDD: four
-districts (Islamabad, Rawalpindi, Peshawar, Mansehra), six drivable vehicle
-types, traffic, pedestrians, Safe City police heat, delivery contracts,
-weather, and a day/night cycle.
+A playable 3D open-world browser game prototype set in **Pakistan** (only these 4 cities/districts): **Islamabad, Rawalpindi, Peshawar, Mansehra**. Built with vanilla JS + Three.js (vendored). No build step.
 
-The full document (4 regions, 5 acts, stealth raids, inventory, wildlife,
-story characters) is a multi-year AAA production. This slice builds the
-core loop first and is meant to be expanded.
+> This is a **playable vertical slice**, not a finished AAA game. The goal is a solid base other AIs/devs can extend toward a bigger GTA-style Pakistani open world.
 
-## Play online (GitHub Pages)
+## Play / Run
 
-The game is published at: https://redfacemc.github.io/paighor/
+- **Live (GitHub Pages):** https://redfacemc.github.io/paighor/
+- **Standalone single-file:** `paighor-standalone.html` (open directly, or serve the folder)
+- **Local (recommended):**
+  ```bash
+  python3 -m http.server 8765
+  # open http://127.0.0.1:8765/
+  ```
 
-Or serve the folder locally:
-
-```
-python3 -m http.server 8765
-# then open http://127.0.0.1:8765/
-```
-
-A single-file build is also included: `paighor-standalone.html`.
-
-## Run
-
-Open `index.html` in the AntiGem chat (the app serves it from disk) or in a
-browser with the folder kept together.
+## Repo layout
 
 ```
 paighor/
-  index.html
-  style.css
-  js/core.js      engine, sky, lights, textures, audio, weather hooks
-  js/regions.js   the four district configs (palette, density, weather)
-  js/story.js     four-act / twelve-chapter campaign data and state
-  js/vehicles.js  six vehicle models + police car
-  js/effects.js   skid marks, smoke, sparks, rain/snow particles
-  js/world.js     city, roads, buildings, traffic, peds, landmarks, hills
-  js/player.js    per-vehicle physics, on-foot mode, camera, enter/exit
-  js/main.js      loop, police, missions, HUD, minimap, travel, input
-  lib/three.min.js
+  index.html              # game shell + HUD markup
+  style.css               # HUD/menu/responsive styles
+  paighor-standalone.html # single-file build (scripts inlined)
+  lib/three.min.js        # vendored Three.js r0.160 (global build)
+  js/
+    core.js       # renderer, scene, sky, lights, camera helpers, audio
+    regions.js    # 4 district configs (palette, density, weather, landmarks)
+    story.js      # 4-act / 12-chapter campaign + free-roam state
+    vehicles.js   # vehicle models/specs
+    effects.js    # particles/smoke/sparks/weather
+    world.js      # procedural city, roads, buildings, props, peds, traffic
+    player.js     # car/foot movement, camera, enter/exit
+    weapons.js    # weapons, hitscan, reload, wheel
+    phone.js      # in-game phone UI
+    main.js       # game loop, HUD, menus, input, missions, police, save
+  README.md
+  SKILLS-APPLIED.md
 ```
 
-## Controls
+## Controls (default, rebindable in Settings → KEYBINDS)
 
-| Key | Action |
-| --- | --- |
-| WASD / Arrows | Drive, steer, walk |
-| Shift | Nitro (drive) / sprint (foot) |
-| Space | Handbrake drift |
-| E | Get out / steal the nearest parked car |
-| F | Attack with selected weapon |
-| Q | Weapon wheel (ammo · condition · carry · reload/clean) |
-| I | Social interaction wheel (greet · bargain · intimidate · defuse) |
-| C | Smartphone (contacts · rides · wallet · pins · photo) |
-| Z | Low cover / blend in crowds (foot; slower movement; less heat) |
-| L | Load-shedding darkness toggle (stealth) |
-| T | Travel between districts (also MAP on touch) |
-| M | City atlas (map + district guide) |
-| Enter | Start story / continue run |
-| H | Horn |
-| R | Unstick the car |
-| V | Mute audio |
-| P / Esc | Pause / close the map |
+| Action | Default |
+|---|---|
+| Move | W A S D / Arrow Keys |
+| Sprint / Nitro | Left Shift |
+| Jump / Handbrake | Space |
+| Interact / Talk / Buy | E |
+| Steal / Drive / Exit Car | F |
+| Fire / Shoot | Right Mouse Button |
+| Reload | R |
+| Crouch | C |
+| Map | M |
+| Goals | G |
+| Pause / Menu | P / Esc |
+| Horn | H |
 
-Touch: dynamic left joystick (up = throttle, down = brake/reverse),
-DRIFT and NITRO buttons, EXIT and MAP buttons. The map screen has a
-TRAVEL shortcut, district chips, area labels, a route line and a live
-legend. Progress saves automatically after each story stage
-(`localStorage` key `paighor_save_v2`); Settings can reset it.
+Mouse: camera/look + click actions. Keybinds are saved to `localStorage` (`paighor_keybinds`).
 
-## Implemented
+## Mobile / Desktop behavior
 
-- Procedural 12x12 block city: tiled sidewalks, zebra crossings, stop bars,
-  double-yellow avenues, tyre wear, patches and manholes, parks with
-  ponds, plazas with fountains, ~300 buildings with shopfront, balcony,
-  AC-unit and grime detail, street lamps, trees, bazaar awnings and stalls.
-- Street furniture: bins, benches, chai carts, bus stops and rooftop
-  billboards; working traffic signals at half the junctions.
-- Lighting: bright morning start, slower 12-minute day cycle, moonlight,
-  four pooled street-light sources that follow the player, additive lamp
-  pools and a real headlight spotlight on the player car.
-- Traffic: mixed car sizes, signals, stop-line braking, queueing and
-  head/tail lights; pedestrians with kids, joggers, standers and vendors,
-  idle sway, hats and watching behaviour.
-- Full city map (M) with area labels, legend, live traffic, parked cars,
-  mission, police and a compass; minimap gains traffic, view cone and N.
-- **Living world:** contextual crowd reactions (accident gathering,
-  street-fight onlookers + smartphone recording, khokha haggling,
-  scattering on gunfire, panic on vehicle hits); daily routines keyed
-  to time-of-day (morning nashta/dhaba, afternoon bazaar, late-night
-  chai stalls); kids, elders, joggers, standers, vendors; crowd
-  avoidance; panic/flee; smart NPC kinds.
-- **Tiered wanted:** Traffic Wardens → Dolphin Patrol → Eagle Patrol →
-  Elite Force → Elite 4x4 + Tactical units; flashing police, speed
-  scaling, spawn counts; Safe City heat.
-- **Weapons & combat** (`js/weapons.js`):
-  * Concealed sidearms (max two on-body): **TT Pistol (30 Bore)**,
-    **9mm Semi-Auto (Glock / Zigana style)**, **Snub-Nose Revolver**.
-  * Long guns (slung over shoulder / chadar-duffel / vehicle trunk;
-    exposed rifle in markets / checkpoints raises wanted): **AK-47 /
-    Type 56** (wood / folding stock variants; dust + mud tolerant),
-    **12-Gauge Pump-Action Shotgun**, **Bolt-Action Hunting Rifle**,
-    **MP5**.
-  * Melee / improvised: **Danda**, **Iron Rod**, **Peshawari Chaku**,
-    **Tire Iron / Wrench**.
-  * Throwables: **Firecrackers (Patakhas)** sound distractions,
-    **Molotov Cocktails** area denial, **Tear Gas / Smoke**.
-  * Ballistic-style hitscan cones, shotgun pellets, per-weapon damage,
-    range, recoil, spread, magazine + reserve, reload time, cooldown,
-    loudness; condition 0..100 + dust; **jams** cleared at `CLEAN` or
-    **DARRA GUNSMITH** (Darra Adam Khel workshop style); `snub`
-    revolver has zero jamming risk; slower reload on `snub`; heavy
-    stopping power on `tt_pistol`; low recoil on `glock`; `ak47` heavy
-    damage; `shotgun` close-range spread in galis; `hunting` rooftops
-    + mountain passes; `mp5` tactical squads.
-  * Gritty street brawling building blocks: in-front melee hitscan,
-    grappling/counters/environmental takedowns are extension points;
-    currently `F` strikes/shoots/throws; `F` + melee silent takedowns
-    with `chaku`; condition/dust tracked.
-  * **Cultural stealth:** `Z` low cover / blend into dense bazaar
-    crowds (slower movement; nearby crowd reduces heat gain); `L`
-    toggles load-shedding darkness; panic reaction channels; ambient
-    noise (generators, wedding fireworks / `firecracker`) for shot
-    timing. Silent takedowns with `chaku`; cover transitions are
-    simplified rather than full animated ledge mantling.
-- **Smartphone** (`js/phone.js`, `C`): mission contacts, phone
-  numbers, ride-hailing to districts, **Easypaisa / JazzCash** wallet
-  transfers (local cash checks + transaction log), map pins
-  (mission / here / landmark + custom), photo mode (`renderer`
-  canvas `toDataURL`, browser PNG download).
-- Four distinct districts with their own skyline palette, haze, ground,
-  traffic/pedestrian density, landmark and mission payout. Travel keeps
-  your cash and current car:
-  - Islamabad — Faisal Mosque, rain, wide planned roads.
-  - Rawalpindi — Raja Bazaar clock tower, dense brick bazaars.
-  - Peshawar — Bala Hisar fort, sandstone frontier streets.
-  - Mansehra — rock edicts, river, snow-capped ridges and snowfall.
-- Six drivable vehicles (Mehran, Civic, Hilux, Land Cruiser, rickshaw,
-  bus) with individual mass, grip, acceleration, top speed, wheelbase,
-  camera distance and health. Parked cars can be stolen on foot.
-- Arcade physics with lateral grip, handbrake drift, nitro, suspension
-  bob/roll, steering front wheels, collision sparks, damage smoke and
-  a destruction explosion.
-- Instanced traffic that brakes for the player and pedestrians in its lane.
-- Instanced pedestrians with sidewalk routing, road crossings, panic
-  fleeing, limb-swing walk cycles and local crowd separation.
-- 5-star Safe City heat: running over civilians raises heat, police cars
-  spawn, chase, ram (with impulse), flash their light bars, then leave.
-- Four-act, twelve-chapter story campaign across all four districts:
-  pickup and drop-off stages, escalating payouts, act intro cards,
-  automatic route advance between acts, a finale bonus and an ending
-  screen, then endless free-roam contracts.
-- Redesigned HUD: player card with cash/stars/health/region, live
-  compass strip, mission card with stage brief, clock/weather pill,
-  speedometer gauge and a minimap with health and heat rings.
-- Tabbed pause menu (Resume, City Map, Story, Controls, Settings) plus
-  a full atlas screen with district sidebar, district chips, route line,
-  scale bar and coordinates.
-- Atlas travel cards with district colours, story progress, weather,
-  landmark and payout, keeping your cash, car and heat.
-- Automatic save/load of cash, story chapters, stage progress and mute
-  state; a backup key restores the previous save if the live one is
-  corrupt, and saves from a newer build are refused instead of applied.
-  Free-roam mode is available from the title and ending screens.
-- Phone polish: notch-safe HUD insets, 74px touch pads, a radial-deadzone
-  joystick with a soft response curve, compact HUD at 380px wide,
-  adaptive render resolution that trades pixels to hold the frame rate,
-  fullscreen button and `prefers-reduced-motion`-aware camera shake.
-- Camera/game-feel polish (from `camera-systems`, `game-feel`,
-  `performance-optimization`, `game-ui-ux`, `save-systems`,
-  `input-systems`, `procedural-gen`, `level-design`, `audio-design`
-  and `threejs-*` skills): speed + aspect-aware pullback keeps the
-  whole car in frame on portrait/landscape, smooth trauma shake instead
-  of per-frame random, FOV widens with speed, FULLSCREEN control,
-  `orientationchange` + `resize` re-fit, backup + corrupt-save recovery.
-- Landscape full-screen mode: the game renders in a fixed 1980x1020
-  coordinate space (horizontal aspect) and is scaled to cover the
-  window, so the HUD, minimap, pause menu and atlas all stay in a
-  horizontal layout and fit every phone (held horizontally).
-- Day/night cycle with sky gradient, fog, sun/moon/stars/clouds,
-  window/street-lamp emissive lights and car headlight cones.
-- Weather particles: rain in Islamabad, snowfall in Mansehra.
-- HUD: cash, stars, minimap, speed/gear, vehicle name, health, prompts,
-  region tag and toasts.
-- Synthesised engine audio (Web Audio), no external assets beyond Three.js.
-- Keyboard + touch controls, pause, travel map, wasted/respawn flow.
+- **Desktop (auto):** wide screen + fine pointer => desktop layout (no phone touch pads). 
+- **Mobile (auto):** touch/coarse pointer => compact touch controls (joystick + **Interact** + **Sprint**) so gameplay stays visible.
+- **Desktop Mode toggle:** Main Menu button and Settings → Display → Desktop Mode. Useful with browser “Desktop site”.
+- **Contextual prompt (GTA-style):** bottom-right prompt appears only when near something usable (e.g. `[F] Steal Car`, `[E] Talk`, `[E] Buy Chai Rs 80`), disappears when you walk away.
 
-## Skills pack (ideas borrowed from open-source game repos)
+## What is implemented
 
-The C++/Godot libraries cannot run inside a Three.js page, so the slice
-re-implements their core techniques in JavaScript:
+- **4 districts only:** Islamabad, Rawalpindi, Peshawar, Mansehra (travel keeps cash/car/heat). Each has its own palette/haze/weather/landmark/payout.
+- **Procedural city:** road grid, sidewalks, crossings, buildings, parks/plazas, street lamps, props, traffic signals, landmarks (Faisal Mosque / Raja Bazaar Clock Tower / Bala Hisar Fort / Mansehra rock/river feel).
+- **Vehicles:** Mehran, Civic, Hilux, Land Cruiser, rickshaw, bus (+ police). Steal/enter/exit, driving physics, drift/nitro, damage.
+- **Traffic + pedestrians:** instanced traffic with braking; instanced peds with sidewalk routing, crossing, panic/flee, crowd separation, idle/sit pose, city-flavored kinds (family, student, vendor, elder, police, etc.).
+- **Police/wanted:** star heat, police chase/spawn, ram/pressure, decay.
+- **Missions/story:** 4-act / 12-chapter campaign across the 4 districts + free-roam contracts; rewards; autosave.
+- **Combat/weapons:** weapon wheel, melee/ranged basics (hitscan), reload/condition (see `js/weapons.js`).
+- **Phone:** contacts/rides/wallet/pins/photo (`js/phone.js`).
+- **HUD/menus:** minimap + compass, speedo, mission/quest box, cash/health/stars, pause menu, full map/travel, settings.
+- **Save:** `localStorage` key `paighor_save_v2` (+ backup `paighor_save_v2_bak`).
+- **Audio:** synthesized Web Audio (no external audio assets).
 
-- Jolt Physics -> impulse collision response, yaw kick, suspension
-  weight transfer and car-vs-traffic push.
-- Recast Navigation -> lane yielding for traffic and local crowd
-  separation for pedestrians.
-- Effekseer -> GPU particle pools for sparks, smoke, exhaust, rain/snow.
-- ozz-animation -> procedural hinged limb rig for the player and peds.
-- Material Maker -> canvas-baked road/sidewalk/facade textures.
-- meshoptimizer -> instanced buildings, traffic, wheels, peds and effects.
-- Terrain3D / TerraForge3D -> procedural hills, snow caps and river.
+## Important constraints (keep these)
 
-## Next milestones
+- Keep it **Pakistan** (Urdu/sh Urdu flavor, shalwar kameez, chai, mosques, truck art, bazaars). **No USA/Vice City reskin.**
+- **Only the 4 cities** above. Do not add new cities unless explicitly requested.
+- Do **not delete**: HUD, Map, Travel System, Money Rs, Missions, Pause Menu, Settings/Goals systems.
+- Keep **mobile-friendly** (performance matters). Prefer instancing/simple meshes over heavy postprocessing.
 
-1. Hand-to-hand combat + firearm hit reactions (currently no combat).
-2. A street-race route on the Margalla road with drift scoring.
-3. The Blue Area stealth heist: guards, CCTV cones, EMP gadget.
-4. Wet-road grip and puddles while it rains; tyre spray.
-5. Radio stations with a district DJ and a character portrait.
-6. Expand each district into a true streamed tile instead of the shared grid.
+## Next steps for AI contributors (toward a GTA6-like feel, realistically)
+
+High-impact, feasible next slices:
+1. **Contextual interactions expansion:** sit/eat/drink/buy/enter doors/pickups with real world props + animations (hook into `getContextAction()` / `doContextAction()` in `js/main.js`).
+2. **Better character animation:** proper rigged/animated models (or richer procedural anims) for walk/run/fight/enter car.
+3. **Vehicle feel:** wheel suspension, better collisions, damage/deformation, traffic AI lanes.
+4. **Combat:** lock-on/aim, hit reactions, ragdoll-lite, weapon feedback.
+5. **World density & detail per district:** Islamabad (Faisal Mosque/Monument/F-9/Daman-e-Koh), Rawalpindi (Raja Bazaar/Saddar/Murree Rd), Peshawar (Qissa Khwani/Bala Hisar/truck art), Mansehra (river/bridge/trout/pine/mist) — add props/NPC routines, not new cities.
+6. **Graphics (mobile-safe):** better materials, baked light feel, day/night color grading, fog per district; optional postprocessing behind a quality setting (bloom/AA) for desktop only.
+7. **Missions/characters:** story characters, cutscenes, voice/text dialogue, wanted escalation set-pieces.
+8. **Performance:** LOD, occlusion/culling, texture atlases, profiling on low-end phones.
+
+## Notes for AIs
+
+- No bundler. Scripts are loaded as classic globals in order (see `index.html`).
+- After changing JS/CSS, rebuild standalone: `python3 build_standalone.py` (keeps `paighor-standalone.html` in sync).
+- Quick checks: `node --check js/*.js` then run `python3 -m http.server 8765`.
+- Keep the 4-city constraint and Pakistan identity intact.
+- Main files to edit: `js/main.js` (HUD/input/loop/missions), `js/world.js` (city/peds/props), `js/regions.js` (4 cities), `js/player.js` (movement/camera), `js/weapons.js`, `js/phone.js`, `style.css`, `index.html`.
