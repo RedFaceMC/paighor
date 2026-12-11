@@ -2052,6 +2052,15 @@ body.touch #compassMeta{ top:54px; font-size:10px; }
 .menu-item.active::before{ content:''; position:absolute; left:-12px; top:10%; bottom:10%; width:4px; background:#F59E0B; border-radius:2px; box-shadow:0 0 12px rgba(245,158,11,.5); }
 .menu-item.active .menu-label{ color:#F8D27A; text-shadow:0 0 18px rgba(245,158,11,.18); }
 
+/* Phone docked to right edge (GTA-style) */
+#phone.wheel-overlay{ align-items:flex-end; justify-content:center; padding:16px 18px 16px 16px; background:rgba(3,6,10,0.35); }
+#phone .phone-shell{ width:min(380px, 92vw); max-height:88vh; overflow:auto; margin:0; }
+#weaponWheel.wheel-overlay, #socialWheel.wheel-overlay{ align-items:center; justify-content:center; }
+@media (max-width: 700px){
+  #phone.wheel-overlay{ align-items:center; justify-content:flex-end; padding:10px; }
+  #phone .phone-shell{ width:min(360px, 96vw); max-height:82vh; }
+}
+
 </style>
 </head>
 <body>
@@ -9139,7 +9148,7 @@ function drawMapBlocks(ctx, k, detail) {
 
 function drawMinimap() {
   const s = minimap.width;
-  const k = s / CITY;
+  const k = (s / CITY) * 2.2; // zoomed for player tracking
   const pp = playerPosition();
   const heading = mode === 'car' ? pc.heading : foot.heading;
 
@@ -9149,8 +9158,11 @@ function drawMinimap() {
   mctx.arc(s / 2, s / 2, s / 2 - 12, 0, TAU);
   mctx.clip();
 
-  mctx.fillStyle = 'rgba(10, 15, 21, 0.7)';
+  mctx.fillStyle = 'rgba(10, 15, 21, 0.82)';
   mctx.fillRect(0, 0, s, s);
+  // player-centered tracking (GTA-style)
+  mctx.save();
+  mctx.translate(s/2 - (pp.x + HALF) * k, s/2 - (pp.z + HALF) * k);
   drawMapBlocks(mctx, k, false);
 
   if (region.river) {
@@ -9236,6 +9248,7 @@ function drawMinimap() {
   mctx.fill();
   mctx.restore();
 
+  mctx.restore();
   mctx.restore();
 
   // health ring

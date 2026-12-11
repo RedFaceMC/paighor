@@ -1776,7 +1776,7 @@ function drawMapBlocks(ctx, k, detail) {
 
 function drawMinimap() {
   const s = minimap.width;
-  const k = s / CITY;
+  const k = (s / CITY) * 2.2; // zoomed for player tracking
   const pp = playerPosition();
   const heading = mode === 'car' ? pc.heading : foot.heading;
 
@@ -1786,8 +1786,11 @@ function drawMinimap() {
   mctx.arc(s / 2, s / 2, s / 2 - 12, 0, TAU);
   mctx.clip();
 
-  mctx.fillStyle = 'rgba(10, 15, 21, 0.7)';
+  mctx.fillStyle = 'rgba(10, 15, 21, 0.82)';
   mctx.fillRect(0, 0, s, s);
+  // player-centered tracking (GTA-style)
+  mctx.save();
+  mctx.translate(s/2 - (pp.x + HALF) * k, s/2 - (pp.z + HALF) * k);
   drawMapBlocks(mctx, k, false);
 
   if (region.river) {
@@ -1873,6 +1876,7 @@ function drawMinimap() {
   mctx.fill();
   mctx.restore();
 
+  mctx.restore();
   mctx.restore();
 
   // health ring
