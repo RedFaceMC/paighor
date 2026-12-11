@@ -9,11 +9,13 @@
 const PHONE_WALLET_APPS = ['Easypaisa', 'JazzCash'];
 
 const phoneState = {
-  tab: 'contacts',      // contacts | rides | wallet | pins | photo
+  tab: 'contacts',      // contacts | rides | wallet | pins | photo | browser
   walletApp: 'Easypaisa',
   transfers: [],        // {app,to,amount,t}
   pins: [],             // {label,x,z}
-  photos: []            // data URLs kept in memory (not saved)
+  photos: [],           // data URLs kept in memory (not saved)
+  browserUrl: 'https://example.com',
+  browserHome: 'home'
 };
 
 const PHONE_CONTACTS = [
@@ -33,7 +35,7 @@ function phonePos() {
 
 function phoneRender() {
   const tab = phoneState.tab || 'contacts';
-  const tabs = ['contacts', 'rides', 'wallet', 'pins', 'photo'];
+  const tabs = ['contacts', 'rides', 'wallet', 'pins', 'camera', 'browser'];
   let body = '';
 
   if (tab === 'contacts') {
@@ -80,19 +82,40 @@ function phoneRender() {
       phoneState.pins.map((pin, i) =>
         '<div class="phone-item"><b>' + pin.label + '</b><span>' + Math.round(pin.x) + ', ' + Math.round(pin.z) + '</span></div>'
       ).join('') + '</div>';
-  } else if (tab === 'photo') {
+  } else if (tab === 'photo' || tab === 'camera') {
     body =
       '<div class="phone-actions"><button type="button" data-act="phonePhoto">TAKE PHOTO</button></div>' +
-      '<div class="phone-photo-hint">Photo mode captures the current canvas frame as a PNG. (Browser download.)</div>';
+      '<div class="phone-photo-hint">Camera captures the current game frame as a PNG (download).</div>' +
+      '<div class="phone-list"><div class="phone-item"><b>Photos</b><span>' + (phoneState.photos.length || 0) + ' saved this session</span></div></div>';
+  } else if (tab === 'browser') {
+    const bm = [
+      ['home','SafeCity News'],['motorway','Motorway & Weather'],['bazaar','Bazaar Deals'],['rides','Rides & Classifieds']
+    ];
+    const page = phoneBrowserPage(phoneState.browserHome || 'home');
+    body =
+      '<div class="phone-browser">' +
+        '<div class="phone-browser-bar">' +
+          '<button type="button" data-act="phoneBrowse" data-id="home">⌂</button>' +
+          '<input id="phoneUrl" value="' + escapeHtml(phoneState.browserUrl || '') + '" placeholder="https://...">' +
+          '<button type="button" data-act="phoneBrowseGo">Go</button>' +
+        '</div>' +
+        '<div class="phone-browser-bookmarks">' + bm.map(([id,label]) => '<button type="button" class="phone-chip'+(phoneState.browserHome===id?' on':'')+'" data-act="phoneBrowse" data-id="'+id+'">'+label+'</button>').join('') + '</div>' +
+        '<div class="phone-browser-frame">' + page + '</div>' +
+        '<div class="phone-photo-hint">Preview mode: local SafeCity pages render in-app. External sites may block embedding; use Open External.</div>' +
+        '<div class="phone-actions"><button type="button" data-act="phoneBrowseExternal">OPEN EXTERNAL</button><button type="button" data-act="phoneBrowseRefresh">REFRESH</button></div>' +
+      '</div>';
   }
 
+  const cashNow = (typeof cash === 'number') ? cash : 0;
+  const district = (typeof region !== 'undefined' && region && region.name) ? region.name : 'Islamabad';
   return '<div class="phone-shell">' +
-    '<div class="phone-top"><b>PAIGHOR</b><span>09:41</span></div>' +
+    '<div class="phone-notch"></div>' +
+    '<div class="phone-top"><b>PAIGHOR</b><span>' + district + ' · Rs ' + Math.floor(cashNow).toLocaleString() + '</span></div>' +
     '<div class="phone-tabs">' + tabs.map((t) =>
-      '<button type="button" class="phone-tab' + (t === tab ? ' on' : '') + '" data-act="phoneTab" data-id="' + t + '">' + t + '</button>'
+      '<button type="button" class="phone-tab' + (t === tab ? ' on' : '') + '" data-act="phoneTab" data-id="' + t + '">' + t.toUpperCase() + '</button>'
     ).join('') + '</div>' +
     '<div class="phone-body">' + body + '</div>' +
-    '<div class="phone-actions"><button type="button" data-act="phoneClose">CLOSE</button></div></div>';
+    '<div class="phone-actions phone-bottom"><button type="button" data-act="phoneClose">[C] Close Phone</button><span class="phone-hint">[W/S] Navigate • [Enter] Select</span></div></div>';
 }
 
 function phoneWalletTransfer(to, amount) {
@@ -110,6 +133,23 @@ function phoneWalletTransfer(to, amount) {
   if (typeof showToast === 'function') showToast((phoneState.walletApp || 'Easypaisa') + ' SENT Rs ' + amount);
   if (typeof saveGame === 'function') saveGame();
   return true;
+}
+
+function escapeHtml(str){ return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function phoneBrowserPage(id){
+  const pages = {
+    home: {t:'SafeCity News', b:'Islamabad traffic normal. Safe City cameras active. Keep Rs ready for chai stops.', u:'https://safecity.pk/news'},
+    motorway: {t:'Motorway & Weather', b:'M-1 / GT Road clear. Hazara route misty near Mansehra. Drive safe.', u:'https://motorway.pk/weather'},
+    bazaar: {t:'Bazaar Deals', b:'Raja Bazaar: chai Rs 80, karahi specials, mechanic discounts after missions.', u:'https://bazaar.pk/deals'},
+    rides: {t:'Rides & Classifieds', b:'Rickshaw, Civic, Hilux listings nearby. Use Rides tab for district travel.', u:'https://rides.pk/classifieds'}
+  };
+  if (id === 'custom') {
+    const url = escapeHtml(phoneState.browserUrl || '');
+    return '<div class="phone-page"><h4>Web Preview</h4><p>Embedded preview (may be blocked by some sites).</p></div>' +
+      '<iframe class="phone-iframe" sandbox="allow-scripts allow-forms allow-same-origin" src="'+url+'"></iframe>';
+  }
+  const p = pages[id] || pages.home;
+  return '<div class="phone-page"><h4>'+p.t+'</h4><p>'+p.b+'</p><div class="phone-page-card"><b>District</b><span>'+escapeHtml((typeof region!=='undefined'&&region&&region.name)?region.name:'Islamabad')+'</span></div><div class="phone-page-card"><b>URL</b><span>'+escapeHtml(p.u)+'</span></div></div>';
 }
 
 function phoneAct(act, id, arg) {
@@ -134,6 +174,10 @@ function phoneAct(act, id, arg) {
     phoneState.pins.push({ label: lm || 'Landmark', x: -80, z: -320 }); return true;
   }
   if (act === 'phonePhoto') { return phoneTakePhoto(); }
+  if (act === 'phoneBrowse') { phoneState.browserHome = id || 'home'; phoneState.browserUrl = ({home:'https://safecity.pk/news',motorway:'https://motorway.pk/weather',bazaar:'https://bazaar.pk/deals',rides:'https://rides.pk/classifieds'})[phoneState.browserHome] || phoneState.browserUrl; return true; }
+  if (act === 'phoneBrowseGo') { const inp = document.getElementById('phoneUrl'); if (inp) { phoneState.browserUrl = inp.value || phoneState.browserUrl; phoneState.browserHome = 'custom'; } return true; }
+  if (act === 'phoneBrowseRefresh') { return true; }
+  if (act === 'phoneBrowseExternal') { try { const u = phoneState.browserUrl || ''; if (u.startsWith('http')) window.open(u, '_blank'); } catch(e){} return true; }
   if (act === 'phoneClose') { return true; }
   return false;
 }

@@ -611,17 +611,16 @@ function renderSettingsOverlay() {
       'Mouse: look/camera · Click: action</div>' +
       '<div class="set-note">To change keys, open the KEYBINDS tab.</div>';
   } else if (tab === 'keybinds') {
-    const rows = [
-      ['forward','Move Forward'],['backward','Move Backward'],['left','Move Left'],['right','Move Right'],
-      ['sprint','Sprint'],['jump','Jump / Handbrake'],['interact','Interact / Talk / Eat / Sit'],
-      ['vehicle','Steal / Drive Car'],['fire','Fire / Shoot'],['reload','Reload'],['crouch','Crouch'],
-      ['pause','Pause / Menu'],['map','Map'],['goals','Goals'],['horn','Horn']
+    const groups = [
+      ['Movement & Survival', [['forward','Move Forward'],['backward','Move Backward'],['left','Move Left'],['right','Move Right'],['sprint','Sprint'],['jump','Jump / Handbrake'],['crouch','Crouch'],['interact','Interact / Use']]],
+      ['Vehicles', [['vehicle','Steal / Enter / Exit Vehicle'],['horn','Horn']]],
+      ['Combat & UI', [['fire','Attack / Shoot'],['reload','Reload'],['map','Map'],['goals','Goals / Quests'],['pause','Pause / Menu']]]
     ];
     content =
-      '<div class="set-note" style="text-align:left;margin-bottom:8px"><b>CONTROLS - Choose Your Keys</b><br>Click Change, then press a key (or mouse button for Fire).</div>' +
-      rows.map(([k,label]) => '<div class="set-row" data-desc="<b>' + label + '</b><span>Click Change then press a new key.</span>"><span>' + label + '</span><b id="bind_' + k + '" style="min-width:70px;text-align:center">' + bindLabel(keybinds[k]) + '</b><button type="button" class="btn ghost" data-bind="' + k + '" style="padding:6px 10px;font-size:10px">Change</button></div>').join('') +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn ghost" id="bindReset">Reset to Default</button></div>' +
-      '<div class="set-note">Saved to localStorage (paighor_keybinds). Desktop auto-detected on wide screens; use Desktop Mode toggle in Display tab.</div>';
+      '<div class="set-note" style="text-align:left;margin-bottom:8px"><b>Minecraft-style Keybinds</b><br>Click a key slot, then press any key (or mouse button for Fire). Conflicts will ask before replacing.</div>' +
+      groups.map(([g, rows]) => '<div class="pause-section" style="margin:10px 0 6px">'+g+'</div>' + rows.map(([k,label]) => '<div class="set-row" data-desc="<b>' + label + '</b><span>Click Change then press a new key.</span>"><span>' + label + '</span><b id="bind_' + k + '" style="min-width:70px;text-align:center">' + bindLabel(keybinds[k]) + '</b><button type="button" class="btn ghost" data-bind="' + k + '" style="padding:6px 10px;font-size:10px">Change</button></div>').join('')).join('') +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn ghost" id="bindReset">Reset to Defaults</button></div>' +
+      '<div class="set-note">Saved automatically to localStorage (paighor_keybinds).</div>';
   } else if (tab === 'bazaar') {
     content =
       toggle('bazaarAmbience', 'Bazaar Ambience', 'Crowd, khokha, chai-stall and market atmosphere.') +

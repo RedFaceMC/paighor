@@ -2009,6 +2009,28 @@ body.touch #speedo{ display:none !important; }
 body.touch #vehControls{ display:none !important; }
 body.touch #compassMeta{ top:54px; font-size:10px; }
 
+/* Phone browser + sleek frame */
+.phone-shell{ background:linear-gradient(180deg,#0f1720,#0a0f14); border:1px solid rgba(255,255,255,0.10); border-radius:28px; box-shadow:0 20px 60px rgba(0,0,0,.5); padding:12px; }
+.phone-notch{ width:38%; height:6px; background:rgba(255,255,255,0.18); border-radius:999px; margin:4px auto 10px; }
+.phone-top{ display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:10px; }
+.phone-top b{ font-size:13px; letter-spacing:.14em; color:#f4f7fb; }
+.phone-top span{ font-size:11px; color:#b9c7d8; }
+.phone-tabs{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+.phone-tab{ background:rgba(255,255,255,0.05); color:#d7e1ee; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:6px 8px; font-size:10px; font-weight:800; }
+.phone-tab.on{ background:rgba(16,185,129,0.16); color:#a7f3d0; border-color:rgba(16,185,129,0.4); }
+.phone-browser-bar{ display:flex; gap:6px; margin-bottom:8px; }
+.phone-browser-bar input{ flex:1; min-width:0; background:rgba(255,255,255,0.06); color:#fff; border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:8px; font-size:11px; }
+.phone-browser-bar button, .phone-actions button, .phone-chip{ background:rgba(255,255,255,0.06); color:#eef4fb; border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:7px 10px; font-size:10px; font-weight:800; }
+.phone-chip.on{ background:rgba(245,158,11,0.18); color:#ffd98a; border-color:rgba(245,158,11,0.45); }
+.phone-browser-bookmarks{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+.phone-browser-frame{ background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:10px; min-height:140px; }
+.phone-page h4{ margin:0 0 6px; color:#fff; font-size:14px; }
+.phone-page p{ margin:0 0 10px; color:#c9d5e3; font-size:12px; line-height:1.45; }
+.phone-page-card{ display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid rgba(255,255,255,0.06); font-size:11px; color:#dbe5f2; }
+.phone-iframe{ width:100%; height:180px; border:0; border-radius:8px; background:#fff; margin-top:8px; }
+.phone-bottom{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px; }
+.phone-hint{ font-size:10px; color:#9aa8ba; }
+
 </style>
 </head>
 <body>
@@ -7126,11 +7148,13 @@ function renderSocialWheel() {
 const PHONE_WALLET_APPS = ['Easypaisa', 'JazzCash'];
 
 const phoneState = {
-  tab: 'contacts',      // contacts | rides | wallet | pins | photo
+  tab: 'contacts',      // contacts | rides | wallet | pins | photo | browser
   walletApp: 'Easypaisa',
   transfers: [],        // {app,to,amount,t}
   pins: [],             // {label,x,z}
-  photos: []            // data URLs kept in memory (not saved)
+  photos: [],           // data URLs kept in memory (not saved)
+  browserUrl: 'https://example.com',
+  browserHome: 'home'
 };
 
 const PHONE_CONTACTS = [
@@ -7150,7 +7174,7 @@ function phonePos() {
 
 function phoneRender() {
   const tab = phoneState.tab || 'contacts';
-  const tabs = ['contacts', 'rides', 'wallet', 'pins', 'photo'];
+  const tabs = ['contacts', 'rides', 'wallet', 'pins', 'camera', 'browser'];
   let body = '';
 
   if (tab === 'contacts') {
@@ -7197,19 +7221,40 @@ function phoneRender() {
       phoneState.pins.map((pin, i) =>
         '<div class="phone-item"><b>' + pin.label + '</b><span>' + Math.round(pin.x) + ', ' + Math.round(pin.z) + '</span></div>'
       ).join('') + '</div>';
-  } else if (tab === 'photo') {
+  } else if (tab === 'photo' || tab === 'camera') {
     body =
       '<div class="phone-actions"><button type="button" data-act="phonePhoto">TAKE PHOTO</button></div>' +
-      '<div class="phone-photo-hint">Photo mode captures the current canvas frame as a PNG. (Browser download.)</div>';
+      '<div class="phone-photo-hint">Camera captures the current game frame as a PNG (download).</div>' +
+      '<div class="phone-list"><div class="phone-item"><b>Photos</b><span>' + (phoneState.photos.length || 0) + ' saved this session</span></div></div>';
+  } else if (tab === 'browser') {
+    const bm = [
+      ['home','SafeCity News'],['motorway','Motorway & Weather'],['bazaar','Bazaar Deals'],['rides','Rides & Classifieds']
+    ];
+    const page = phoneBrowserPage(phoneState.browserHome || 'home');
+    body =
+      '<div class="phone-browser">' +
+        '<div class="phone-browser-bar">' +
+          '<button type="button" data-act="phoneBrowse" data-id="home">⌂</button>' +
+          '<input id="phoneUrl" value="' + escapeHtml(phoneState.browserUrl || '') + '" placeholder="https://...">' +
+          '<button type="button" data-act="phoneBrowseGo">Go</button>' +
+        '</div>' +
+        '<div class="phone-browser-bookmarks">' + bm.map(([id,label]) => '<button type="button" class="phone-chip'+(phoneState.browserHome===id?' on':'')+'" data-act="phoneBrowse" data-id="'+id+'">'+label+'</button>').join('') + '</div>' +
+        '<div class="phone-browser-frame">' + page + '</div>' +
+        '<div class="phone-photo-hint">Preview mode: local SafeCity pages render in-app. External sites may block embedding; use Open External.</div>' +
+        '<div class="phone-actions"><button type="button" data-act="phoneBrowseExternal">OPEN EXTERNAL</button><button type="button" data-act="phoneBrowseRefresh">REFRESH</button></div>' +
+      '</div>';
   }
 
+  const cashNow = (typeof cash === 'number') ? cash : 0;
+  const district = (typeof region !== 'undefined' && region && region.name) ? region.name : 'Islamabad';
   return '<div class="phone-shell">' +
-    '<div class="phone-top"><b>PAIGHOR</b><span>09:41</span></div>' +
+    '<div class="phone-notch"></div>' +
+    '<div class="phone-top"><b>PAIGHOR</b><span>' + district + ' · Rs ' + Math.floor(cashNow).toLocaleString() + '</span></div>' +
     '<div class="phone-tabs">' + tabs.map((t) =>
-      '<button type="button" class="phone-tab' + (t === tab ? ' on' : '') + '" data-act="phoneTab" data-id="' + t + '">' + t + '</button>'
+      '<button type="button" class="phone-tab' + (t === tab ? ' on' : '') + '" data-act="phoneTab" data-id="' + t + '">' + t.toUpperCase() + '</button>'
     ).join('') + '</div>' +
     '<div class="phone-body">' + body + '</div>' +
-    '<div class="phone-actions"><button type="button" data-act="phoneClose">CLOSE</button></div></div>';
+    '<div class="phone-actions phone-bottom"><button type="button" data-act="phoneClose">[C] Close Phone</button><span class="phone-hint">[W/S] Navigate • [Enter] Select</span></div></div>';
 }
 
 function phoneWalletTransfer(to, amount) {
@@ -7227,6 +7272,23 @@ function phoneWalletTransfer(to, amount) {
   if (typeof showToast === 'function') showToast((phoneState.walletApp || 'Easypaisa') + ' SENT Rs ' + amount);
   if (typeof saveGame === 'function') saveGame();
   return true;
+}
+
+function escapeHtml(str){ return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function phoneBrowserPage(id){
+  const pages = {
+    home: {t:'SafeCity News', b:'Islamabad traffic normal. Safe City cameras active. Keep Rs ready for chai stops.', u:'https://safecity.pk/news'},
+    motorway: {t:'Motorway & Weather', b:'M-1 / GT Road clear. Hazara route misty near Mansehra. Drive safe.', u:'https://motorway.pk/weather'},
+    bazaar: {t:'Bazaar Deals', b:'Raja Bazaar: chai Rs 80, karahi specials, mechanic discounts after missions.', u:'https://bazaar.pk/deals'},
+    rides: {t:'Rides & Classifieds', b:'Rickshaw, Civic, Hilux listings nearby. Use Rides tab for district travel.', u:'https://rides.pk/classifieds'}
+  };
+  if (id === 'custom') {
+    const url = escapeHtml(phoneState.browserUrl || '');
+    return '<div class="phone-page"><h4>Web Preview</h4><p>Embedded preview (may be blocked by some sites).</p></div>' +
+      '<iframe class="phone-iframe" sandbox="allow-scripts allow-forms allow-same-origin" src="'+url+'"></iframe>';
+  }
+  const p = pages[id] || pages.home;
+  return '<div class="phone-page"><h4>'+p.t+'</h4><p>'+p.b+'</p><div class="phone-page-card"><b>District</b><span>'+escapeHtml((typeof region!=='undefined'&&region&&region.name)?region.name:'Islamabad')+'</span></div><div class="phone-page-card"><b>URL</b><span>'+escapeHtml(p.u)+'</span></div></div>';
 }
 
 function phoneAct(act, id, arg) {
@@ -7251,6 +7313,10 @@ function phoneAct(act, id, arg) {
     phoneState.pins.push({ label: lm || 'Landmark', x: -80, z: -320 }); return true;
   }
   if (act === 'phonePhoto') { return phoneTakePhoto(); }
+  if (act === 'phoneBrowse') { phoneState.browserHome = id || 'home'; phoneState.browserUrl = ({home:'https://safecity.pk/news',motorway:'https://motorway.pk/weather',bazaar:'https://bazaar.pk/deals',rides:'https://rides.pk/classifieds'})[phoneState.browserHome] || phoneState.browserUrl; return true; }
+  if (act === 'phoneBrowseGo') { const inp = document.getElementById('phoneUrl'); if (inp) { phoneState.browserUrl = inp.value || phoneState.browserUrl; phoneState.browserHome = 'custom'; } return true; }
+  if (act === 'phoneBrowseRefresh') { return true; }
+  if (act === 'phoneBrowseExternal') { try { const u = phoneState.browserUrl || ''; if (u.startsWith('http')) window.open(u, '_blank'); } catch(e){} return true; }
   if (act === 'phoneClose') { return true; }
   return false;
 }
@@ -7882,17 +7948,16 @@ function renderSettingsOverlay() {
       'Mouse: look/camera · Click: action</div>' +
       '<div class="set-note">To change keys, open the KEYBINDS tab.</div>';
   } else if (tab === 'keybinds') {
-    const rows = [
-      ['forward','Move Forward'],['backward','Move Backward'],['left','Move Left'],['right','Move Right'],
-      ['sprint','Sprint'],['jump','Jump / Handbrake'],['interact','Interact / Talk / Eat / Sit'],
-      ['vehicle','Steal / Drive Car'],['fire','Fire / Shoot'],['reload','Reload'],['crouch','Crouch'],
-      ['pause','Pause / Menu'],['map','Map'],['goals','Goals'],['horn','Horn']
+    const groups = [
+      ['Movement & Survival', [['forward','Move Forward'],['backward','Move Backward'],['left','Move Left'],['right','Move Right'],['sprint','Sprint'],['jump','Jump / Handbrake'],['crouch','Crouch'],['interact','Interact / Use']]],
+      ['Vehicles', [['vehicle','Steal / Enter / Exit Vehicle'],['horn','Horn']]],
+      ['Combat & UI', [['fire','Attack / Shoot'],['reload','Reload'],['map','Map'],['goals','Goals / Quests'],['pause','Pause / Menu']]]
     ];
     content =
-      '<div class="set-note" style="text-align:left;margin-bottom:8px"><b>CONTROLS - Choose Your Keys</b><br>Click Change, then press a key (or mouse button for Fire).</div>' +
-      rows.map(([k,label]) => '<div class="set-row" data-desc="<b>' + label + '</b><span>Click Change then press a new key.</span>"><span>' + label + '</span><b id="bind_' + k + '" style="min-width:70px;text-align:center">' + bindLabel(keybinds[k]) + '</b><button type="button" class="btn ghost" data-bind="' + k + '" style="padding:6px 10px;font-size:10px">Change</button></div>').join('') +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn ghost" id="bindReset">Reset to Default</button></div>' +
-      '<div class="set-note">Saved to localStorage (paighor_keybinds). Desktop auto-detected on wide screens; use Desktop Mode toggle in Display tab.</div>';
+      '<div class="set-note" style="text-align:left;margin-bottom:8px"><b>Minecraft-style Keybinds</b><br>Click a key slot, then press any key (or mouse button for Fire). Conflicts will ask before replacing.</div>' +
+      groups.map(([g, rows]) => '<div class="pause-section" style="margin:10px 0 6px">'+g+'</div>' + rows.map(([k,label]) => '<div class="set-row" data-desc="<b>' + label + '</b><span>Click Change then press a new key.</span>"><span>' + label + '</span><b id="bind_' + k + '" style="min-width:70px;text-align:center">' + bindLabel(keybinds[k]) + '</b><button type="button" class="btn ghost" data-bind="' + k + '" style="padding:6px 10px;font-size:10px">Change</button></div>').join('')).join('') +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn ghost" id="bindReset">Reset to Defaults</button></div>' +
+      '<div class="set-note">Saved automatically to localStorage (paighor_keybinds).</div>';
   } else if (tab === 'bazaar') {
     content =
       toggle('bazaarAmbience', 'Bazaar Ambience', 'Crowd, khokha, chai-stall and market atmosphere.') +
