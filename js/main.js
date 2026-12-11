@@ -24,6 +24,7 @@ let storyEndingShown = false;
 let pendingTravel = null;
 let menuIndex = 0;   // main menu selection
 let npcShoutT = 0;
+let gameMode = 'story'; // 'story' | 'free'
 
 const DEFAULT_KEYBINDS = {
   forward:'KeyW', backward:'KeyS', left:'KeyA', right:'KeyD',
@@ -108,7 +109,8 @@ function saveGame() {
       storyProgress,
       storyDone,
       storyStage,
-      muted
+      muted,
+      gameMode
     });
     // keep the previous good save as a fallback if the next write is interrupted
     const prev = localStorage.getItem(SAVE_KEY);
@@ -132,6 +134,7 @@ function applySave(d) {
   storyDone = !!d.storyDone;
   storyStage = Number.isFinite(d.storyStage) ? Math.max(0, Math.floor(d.storyStage)) : 0;
   if (typeof d.muted === 'boolean') muted = d.muted;
+  if (d.gameMode === 'free' || d.gameMode === 'story') gameMode = d.gameMode;
   if (storyDone) storyMode = false;
   return true;
 }
@@ -2404,7 +2407,7 @@ function updateGame(dt) {
     if (pendingTravel.t <= 0) {
       const nextId = pendingTravel.id;
       pendingTravel = null;
-      travelTo(nextId);
+      travelTo(nextId, true);
       return;
     }
   }
@@ -2779,11 +2782,34 @@ function renderMainMenu() {
 
 function showMenu() { renderMainMenu(); }
 
+function showModeSelect() {
+  overlay.classList.remove('hidden');
+  overlay.innerHTML =
+    '<div class="title-shell">' +
+      '<span class="version">NEW GAME</span>' +
+      '<h1 class="logo" style="font-size:42px">CHOOSE MODE</h1>' +
+      '<p class="tag">Story Mode = full story, no manual travel. Free Mode = roam & travel freely.</p>' +
+      '<div class="menu-list">' +
+        '<button type="button" class="menu-item active" data-mode="story"><span class="menu-num">01</span><span class="menu-label">STORY MODE</span><span class="menu-sub">Full story across 4 cities (no manual travel)</span></button>' +
+        '<button type="button" class="menu-item" data-mode="free"><span class="menu-num">02</span><span class="menu-label">FREE MODE</span><span class="menu-sub">Free roam, travel between cities anytime</span></button>' +
+      '</div>' +
+      '<div class="menu-foot"><span>Select your mode</span><button type="button" class="btn ghost" id="modeBack">Back</button></div>' +
+    '</div>';
+  overlay.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => {
+    initAudio();
+    gameMode = b.dataset.mode === 'free' ? 'free' : 'story';
+    resetStoryProgress();
+    startStoryGame();
+  }));
+  const back = overlay.querySelector('#modeBack');
+  if (back) back.addEventListener('click', showMenu);
+}
+
 function menuSelect() {
   const choice = MENU_ITEMS[menuIndex] || 'CONTINUE';
   initAudio();
   if (choice === 'CONTINUE') { loadGame(); startStoryGame(); }
-  else if (choice === 'NEW GAME') { resetStoryProgress(); startStoryGame(); }
+  else if (choice === 'NEW GAME') { showModeSelect(); }
   else if (choice === 'LOAD GAME') { loadGame(); startStoryGame(); }
   else if (choice === 'OPTIONS') { renderSettingsOverlay(); }
   else if (choice === 'CREDITS') { showCredits(); }
@@ -2981,6 +3007,7 @@ function travelCardsHTML() {
 
 function openTravel() {
   if (state !== 'playing' && state !== 'paused') return;
+  if (gameMode === 'story') { showToast('Story Mode: travel happens through the story', '#ffd27a', 1.8); return; }
   if (state === 'playing') {
     keys.clear();
     touchSteer = 0;
@@ -3015,8 +3042,9 @@ function closeTravel() {
   clock.getDelta();
 }
 
-function travelTo(id) {
+function travelTo(id, force) {
   if (!REGIONS[id]) return;
+  if (gameMode === 'story' && !force) { showToast('Travel locked in Story Mode', '#ffd27a', 1.6); return; }
   pendingTravel = null;
   if (id === currentRegionId) {
     closeTravel();
