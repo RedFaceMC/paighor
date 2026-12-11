@@ -7475,6 +7475,10 @@ let mmAcc = 0;
 let hintTimer = 0;
 let pedSepFrame = 0;
 let touchUI = false;
+let storyMode = true;
+let storyDone = false;
+let storyStage = 0;
+let storyProgress = { islamabad: 0, rawalpindi: 0, peshawar: 0, mansehra: 0 };
 let storyShownFor = '';
 let storyEndingShown = false;
 let pendingTravel = null;
@@ -7815,9 +7819,49 @@ function placeMissionMarker(pt) {
   updateMissionHUD();
 }
 
+function storyChapter(regionId) {
+  const act = (typeof storyAct === 'function') ? storyAct(regionId) : null;
+  if (!act || !act.chapters || !act.chapters.length) return null;
+  const prog = (typeof storyProgress !== 'undefined' && storyProgress && Number.isFinite(storyProgress[regionId])) ? storyProgress[regionId] : 0;
+  const idx = Math.max(0, Math.min(prog, act.chapters.length - 1));
+  return act.chapters[idx] || null;
+}
+if (typeof window !== 'undefined' && typeof window.storyChapter === 'undefined') window.storyChapter = 1;
+
+
+
+function storyTotal() {
+  let n = 0;
+  const order = (typeof REGION_ORDER !== 'undefined') ? REGION_ORDER : Object.keys(STORY_ACTS || {});
+  for (const id of order) { const a = (typeof STORY_ACTS!=='undefined' && STORY_ACTS[id]) ? STORY_ACTS[id] : null; if (a && a.chapters) n += a.chapters.length; }
+  return n;
+}
+function storyCompleted() {
+  let n = 0;
+  const order = (typeof REGION_ORDER !== 'undefined') ? REGION_ORDER : Object.keys(STORY_ACTS || {});
+  for (const id of order) { n += Math.max(0, Math.min((storyProgress && storyProgress[id]) || 0, (STORY_ACTS[id] && STORY_ACTS[id].chapters ? STORY_ACTS[id].chapters.length : 0))); }
+  return n;
+}
+function storyAllDone() { return storyCompleted() >= storyTotal() && storyTotal() > 0; }
+function storyTargetPoint(kind) {
+  const p = (typeof playerPosition === 'function') ? playerPosition() : {x:0,z:0};
+  if (kind === 'landmark') {
+    // near center-ish landmark/road
+    return randomRoadPoint(120);
+  }
+  if (kind === 'far') {
+    return randomRoadPoint(260);
+  }
+  if (kind === 'park' || kind === 'plaza') {
+    return randomRoadPoint(140);
+  }
+  return randomRoadPoint(150);
+}
 function spawnMission() {
-  const act = storyAct(region.id);
-  const ch = act ? storyChapter(region.id) : null;
+  if (typeof storyChapter === 'undefined') { window.storyChapter = 1; }
+  const act = (typeof storyAct === 'function') ? storyAct(region.id) : null;
+  const chapterFn = (typeof storyChapter === 'function') ? storyChapter : (typeof window !== 'undefined' && typeof window.storyChapter === 'function' ? window.storyChapter : null);
+  const ch = act ? (chapterFn ? chapterFn(region.id) : null) : null;
 
   if (!storyMode || storyDone || !ch) {
     if (storyMode && storyAllDone()) storyMode = false;
