@@ -22,6 +22,7 @@ let touchUI = false;
 let storyShownFor = '';
 let storyEndingShown = false;
 let pendingTravel = null;
+let menuIndex = 0;   // main menu selection
 
 /* extended HUD state */
 let playerStamina = 350;
@@ -43,6 +44,7 @@ let lastCash = cash;
 let armorMax = 100;
 const ITEM_COUNTS = { HEAL: 2, TRAP: 1, POTION: 1 };
 const HUD_ITEMS = ['HEAL', 'TRAP', 'POTION'];
+const MENU_ITEMS = ['CONTINUE', 'NEW GAME', 'LOAD GAME', 'OPTIONS', 'CREDITS'];
 let wpnWheelOpen = false;
 let socialWheelOpen = false;
 let phoneOpen = false;
@@ -2406,8 +2408,6 @@ function renderPauseMenu(tab) {
 /* ============================================================
    MAIN MENU  -  cinematic title + saved-game flow
    ============================================================ */
-let menuIndex = 0;
-const MENU_ITEMS = ['CONTINUE', 'NEW GAME', 'LOAD GAME', 'OPTIONS', 'CREDITS'];
 
 function hasSavedGame() {
   try {
