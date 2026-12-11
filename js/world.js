@@ -1606,12 +1606,36 @@ function buildPeds() {
       kind = 'kid'; pscale = rand(0.68, 0.8); speed = rand(1.0, 1.7);
     } else if (roll < 0.18) {
       kind = 'elder'; pscale = rand(0.92, 1.02); speed = rand(0.6, 1.0); wait = rand(4, 12);
-    } else if (roll < 0.3) {
+    } else if (roll < 0.24) {
+      kind = 'family';
+    } else if (roll < 0.30) {
       kind = 'stander'; wait = rand(4, 12); speed = rand(0.9, 1.4);
-    } else if (roll < 0.4) {
+    } else if (roll < 0.36) {
       kind = 'jogger'; speed = rand(2.9, 3.8);
-    } else if (roll < 0.5) {
+    } else if (roll < 0.44) {
       kind = 'vendor'; wait = rand(6, 16); speed = rand(0.9, 1.2);
+    } else if (roll < 0.50) {
+      kind = 'student';
+    } else if (roll < 0.54) {
+      kind = 'biker';
+    } else if (roll < 0.58) {
+      kind = 'wedding'; wait = rand(6, 14);
+    } else if (roll < 0.62) {
+      kind = 'police'; speed = rand(0.5, 1.0); wait = rand(4, 10);
+    } else if (roll < 0.66) {
+      kind = 'monkey'; speed = rand(0.8, 1.4); wait = rand(2, 6);
+    } else if (roll < 0.70) {
+      kind = 'oldman'; speed = rand(0.6, 1.0); wait = rand(4, 12);
+    } else if (roll < 0.74) {
+      kind = 'rickshaw'; speed = rand(0.8, 1.2); wait = rand(0, 3);
+    } else if (roll < 0.78) {
+      kind = 'truck'; speed = rand(0.7, 1.1); wait = rand(0, 2);
+    } else if (roll < 0.82) {
+      kind = 'jeep'; speed = rand(0.8, 1.2); wait = rand(0, 3);
+    } else if (roll < 0.86) {
+      kind = 'trout';
+    } else if (roll < 0.90) {
+      kind = 'tourist';
     }
 
     const ped = {
@@ -1628,18 +1652,24 @@ function buildPeds() {
       panic: 0,
       kind,
       scale: pscale,
-      idleT: rand(0.5, 3.5)
+      idleT: rand(0.5, 3.5),
+      action: null
     };
     peds.push(ped);
 
-    const shirt = pick(region.shirtColors);
+    let shirt = pick(region.shirtColors);
+    let pant = pick(PED_PANTS);
+    let hatOverride = null;
+    if (kind === 'police') shirt = pick([0x8a8a8a, 0x7a7a7a]);
+    else if (kind === 'monkey') shirt = pick([0x6b4a2a, 0x4a3726, 0x3a2c1e]);
+    else if (kind === 'oldman') hatOverride = pick(HAT_COLORS);
     pedBodies.setColorAt(i, col.setHex(shirt));
     pedHeads.setColorAt(i, col.setHex(pick([0x9c6b45, 0xb07c52, 0x7d5236, 0xc79a72, 0x8a5a3a])));
     pedArms.setColorAt(i * 2, col.setHex(shirt));
     pedArms.setColorAt(i * 2 + 1, col.setHex(shirt));
-    if (Math.random() < 0.55) pedHats.setColorAt(i, col.setHex(pick(HAT_COLORS)));
+    if (hatOverride) pedHats.setColorAt(i, col.setHex(hatOverride));
+    else if (Math.random() < 0.55) pedHats.setColorAt(i, col.setHex(pick(HAT_COLORS)));
     else pedHats.setColorAt(i, col.setHex(pick(region.shirtColors)));
-    const pant = pick(PED_PANTS);
     pedLegs.setColorAt(i * 2, col.setHex(pant));
     pedLegs.setColorAt(i * 2 + 1, col.setHex(pant));
 

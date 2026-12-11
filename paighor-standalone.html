@@ -5485,12 +5485,36 @@ function buildPeds() {
       kind = 'kid'; pscale = rand(0.68, 0.8); speed = rand(1.0, 1.7);
     } else if (roll < 0.18) {
       kind = 'elder'; pscale = rand(0.92, 1.02); speed = rand(0.6, 1.0); wait = rand(4, 12);
-    } else if (roll < 0.3) {
+    } else if (roll < 0.24) {
+      kind = 'family';
+    } else if (roll < 0.30) {
       kind = 'stander'; wait = rand(4, 12); speed = rand(0.9, 1.4);
-    } else if (roll < 0.4) {
+    } else if (roll < 0.36) {
       kind = 'jogger'; speed = rand(2.9, 3.8);
-    } else if (roll < 0.5) {
+    } else if (roll < 0.44) {
       kind = 'vendor'; wait = rand(6, 16); speed = rand(0.9, 1.2);
+    } else if (roll < 0.50) {
+      kind = 'student';
+    } else if (roll < 0.54) {
+      kind = 'biker';
+    } else if (roll < 0.58) {
+      kind = 'wedding'; wait = rand(6, 14);
+    } else if (roll < 0.62) {
+      kind = 'police'; speed = rand(0.5, 1.0); wait = rand(4, 10);
+    } else if (roll < 0.66) {
+      kind = 'monkey'; speed = rand(0.8, 1.4); wait = rand(2, 6);
+    } else if (roll < 0.70) {
+      kind = 'oldman'; speed = rand(0.6, 1.0); wait = rand(4, 12);
+    } else if (roll < 0.74) {
+      kind = 'rickshaw'; speed = rand(0.8, 1.2); wait = rand(0, 3);
+    } else if (roll < 0.78) {
+      kind = 'truck'; speed = rand(0.7, 1.1); wait = rand(0, 2);
+    } else if (roll < 0.82) {
+      kind = 'jeep'; speed = rand(0.8, 1.2); wait = rand(0, 3);
+    } else if (roll < 0.86) {
+      kind = 'trout';
+    } else if (roll < 0.90) {
+      kind = 'tourist';
     }
 
     const ped = {
@@ -5507,18 +5531,24 @@ function buildPeds() {
       panic: 0,
       kind,
       scale: pscale,
-      idleT: rand(0.5, 3.5)
+      idleT: rand(0.5, 3.5),
+      action: null
     };
     peds.push(ped);
 
-    const shirt = pick(region.shirtColors);
+    let shirt = pick(region.shirtColors);
+    let pant = pick(PED_PANTS);
+    let hatOverride = null;
+    if (kind === 'police') shirt = pick([0x8a8a8a, 0x7a7a7a]);
+    else if (kind === 'monkey') shirt = pick([0x6b4a2a, 0x4a3726, 0x3a2c1e]);
+    else if (kind === 'oldman') hatOverride = pick(HAT_COLORS);
     pedBodies.setColorAt(i, col.setHex(shirt));
     pedHeads.setColorAt(i, col.setHex(pick([0x9c6b45, 0xb07c52, 0x7d5236, 0xc79a72, 0x8a5a3a])));
     pedArms.setColorAt(i * 2, col.setHex(shirt));
     pedArms.setColorAt(i * 2 + 1, col.setHex(shirt));
-    if (Math.random() < 0.55) pedHats.setColorAt(i, col.setHex(pick(HAT_COLORS)));
+    if (hatOverride) pedHats.setColorAt(i, col.setHex(hatOverride));
+    else if (Math.random() < 0.55) pedHats.setColorAt(i, col.setHex(pick(HAT_COLORS)));
     else pedHats.setColorAt(i, col.setHex(pick(region.shirtColors)));
-    const pant = pick(PED_PANTS);
     pedLegs.setColorAt(i * 2, col.setHex(pant));
     pedLegs.setColorAt(i * 2 + 1, col.setHex(pant));
 
@@ -8160,7 +8190,9 @@ function updatePeds(dt) {
       }
       if (p.wait > 0) {
         p.wait -= dt;
+        p.action = ((p.kind === 'elder' || p.kind === 'oldman' || p.kind === 'stander') && !p.panic) ? 'sit' : null;
       } else {
+        p.action = null;
         const dx = p.tx - p.x;
         const dz = p.tz - p.z;
         const d = Math.hypot(dx, dz);
@@ -8219,19 +8251,23 @@ function updatePeds(dt) {
       }
 
       const ps = p.scale || 1;
+      const sit = (p.action || '') === 'sit';
       const bob = p.moving ? Math.abs(Math.sin(p.walk)) * 0.045 : 0;
+      const bodyY = sit ? 0.42 : (0.64 + bob);
+      const headY = sit ? 1.18 : (1.5 + bob);
+      const hatY = sit ? 1.32 : (1.63 + bob);
       e.set(0, p.angle, 0);
       q.setFromEuler(e);
-      v.set(p.x, (0.64 + bob) * ps, p.z);
+      v.set(p.x, bodyY * ps, p.z);
       s.set(ps, ps, ps);
       m.compose(v, q, s);
       pedBodies.setMatrixAt(i, m);
 
-      v.set(p.x, (1.5 + bob) * ps, p.z);
+      v.set(p.x, headY * ps, p.z);
       m.compose(v, q, s);
       pedHeads.setMatrixAt(i, m);
 
-      v.set(p.x, (1.63 + bob) * ps, p.z);
+      v.set(p.x, hatY * ps, p.z);
       m.compose(v, q, s);
       pedHats.setMatrixAt(i, m);
 
@@ -8239,27 +8275,31 @@ function updatePeds(dt) {
       const rightZ = -Math.sin(p.angle);
       const idleSway = Math.sin(elapsed * 1.7 + p.phase) * 0.06;
       for (let l = 0; l < 2; l++) {
-        const side = l === 0 ? -1 : 1;
+        const side = sit ? 0 : (l === 0 ? -1 : 1);
 
-        const swing = p.moving ? Math.sin(p.walk + l * Math.PI) * 0.62 : 0;
+        let swing = p.moving ? Math.sin(p.walk + l * Math.PI) * 0.62 : 0;
+        if (sit) swing = 0;
         e.set(swing, p.angle, 0);
         q.setFromEuler(e);
+        const legY = sit ? 0.28 : (0.3 + (p.moving ? Math.abs(Math.sin(p.walk)) * 0.04 : 0));
         v.set(
           p.x + rightX * side * 0.11 * ps,
-          (0.3 + (p.moving ? Math.abs(Math.sin(p.walk)) * 0.04 : 0)) * ps,
+          legY * ps,
           p.z + rightZ * side * 0.11 * ps
         );
         m.compose(v, q, s);
         pedLegs.setMatrixAt(i * 2 + l, m);
 
-        const armSwing = p.moving
+        let armSwing = p.moving
           ? Math.sin(p.walk + (l === 0 ? Math.PI : 0)) * 0.55
           : idleSway * (l === 0 ? 1 : -1);
+        if (sit) armSwing = 0;
         e.set(armSwing, p.angle, 0);
         q.setFromEuler(e);
+        const armY = sit ? 0.62 : (1.15 + bob * 0.7);
         v.set(
           p.x + rightX * side * 0.28 * ps,
-          (1.15 + bob * 0.7) * ps,
+          armY * ps,
           p.z + rightZ * side * 0.28 * ps
         );
         m.compose(v, q, s);

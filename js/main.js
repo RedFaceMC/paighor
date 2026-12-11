@@ -1067,7 +1067,9 @@ function updatePeds(dt) {
       }
       if (p.wait > 0) {
         p.wait -= dt;
+        p.action = ((p.kind === 'elder' || p.kind === 'oldman' || p.kind === 'stander') && !p.panic) ? 'sit' : null;
       } else {
+        p.action = null;
         const dx = p.tx - p.x;
         const dz = p.tz - p.z;
         const d = Math.hypot(dx, dz);
@@ -1126,19 +1128,23 @@ function updatePeds(dt) {
       }
 
       const ps = p.scale || 1;
+      const sit = (p.action || '') === 'sit';
       const bob = p.moving ? Math.abs(Math.sin(p.walk)) * 0.045 : 0;
+      const bodyY = sit ? 0.42 : (0.64 + bob);
+      const headY = sit ? 1.18 : (1.5 + bob);
+      const hatY = sit ? 1.32 : (1.63 + bob);
       e.set(0, p.angle, 0);
       q.setFromEuler(e);
-      v.set(p.x, (0.64 + bob) * ps, p.z);
+      v.set(p.x, bodyY * ps, p.z);
       s.set(ps, ps, ps);
       m.compose(v, q, s);
       pedBodies.setMatrixAt(i, m);
 
-      v.set(p.x, (1.5 + bob) * ps, p.z);
+      v.set(p.x, headY * ps, p.z);
       m.compose(v, q, s);
       pedHeads.setMatrixAt(i, m);
 
-      v.set(p.x, (1.63 + bob) * ps, p.z);
+      v.set(p.x, hatY * ps, p.z);
       m.compose(v, q, s);
       pedHats.setMatrixAt(i, m);
 
@@ -1146,27 +1152,31 @@ function updatePeds(dt) {
       const rightZ = -Math.sin(p.angle);
       const idleSway = Math.sin(elapsed * 1.7 + p.phase) * 0.06;
       for (let l = 0; l < 2; l++) {
-        const side = l === 0 ? -1 : 1;
+        const side = sit ? 0 : (l === 0 ? -1 : 1);
 
-        const swing = p.moving ? Math.sin(p.walk + l * Math.PI) * 0.62 : 0;
+        let swing = p.moving ? Math.sin(p.walk + l * Math.PI) * 0.62 : 0;
+        if (sit) swing = 0;
         e.set(swing, p.angle, 0);
         q.setFromEuler(e);
+        const legY = sit ? 0.28 : (0.3 + (p.moving ? Math.abs(Math.sin(p.walk)) * 0.04 : 0));
         v.set(
           p.x + rightX * side * 0.11 * ps,
-          (0.3 + (p.moving ? Math.abs(Math.sin(p.walk)) * 0.04 : 0)) * ps,
+          legY * ps,
           p.z + rightZ * side * 0.11 * ps
         );
         m.compose(v, q, s);
         pedLegs.setMatrixAt(i * 2 + l, m);
 
-        const armSwing = p.moving
+        let armSwing = p.moving
           ? Math.sin(p.walk + (l === 0 ? Math.PI : 0)) * 0.55
           : idleSway * (l === 0 ? 1 : -1);
+        if (sit) armSwing = 0;
         e.set(armSwing, p.angle, 0);
         q.setFromEuler(e);
+        const armY = sit ? 0.62 : (1.15 + bob * 0.7);
         v.set(
           p.x + rightX * side * 0.28 * ps,
-          (1.15 + bob * 0.7) * ps,
+          armY * ps,
           p.z + rightZ * side * 0.28 * ps
         );
         m.compose(v, q, s);
