@@ -544,10 +544,13 @@ function renderSettingsOverlay() {
       toggle('shadows', 'Shadows', 'Enable shadows when supported.') +
       dropdown('antiAliasing', 'Anti-Aliasing', 'Edge smoothing mode.', ['Off', 'FXAA', 'MSAA']);
   } else if (tab === 'display') {
+    const dm = isDesktopModeForced();
     content =
       dropdown('resolution', 'Resolution', 'Target display resolution.', ['1280x720', '1920x1080', '2560x1440', '3840x2160']) +
       toggle('fullscreen', 'Fullscreen', 'Run the game in fullscreen.') +
-      slider('brightness', 'Brightness', 'Screen brightness.', 0, 100);
+      slider('brightness', 'Brightness', 'Screen brightness.', 0, 100) +
+      '<div class="set-row" data-desc="<b>Desktop Mode</b><span>Force PC layout (hides touch controls). Use when browser Desktop Site is on.</span>"><span>Desktop Mode</span><button type="button" class="set-toggle' + (dm ? ' on' : '') + '" id="toggleDesktopMode"><i></i></button></div>' +
+      '<div class="set-note">PC: desktop HUD/layout (no touch pads). Phone: compact touch controls. On phone you can use browser “Desktop site” + this toggle.</div>';
   } else if (tab === 'audio') {
     content =
       slider('mainVolume', 'Main Volume', 'Controls the overall sound level of the system.', 0, 100) +
@@ -560,7 +563,16 @@ function renderSettingsOverlay() {
     content =
       slider('sensitivity', 'Sensitivity', 'Steering and camera sensitivity.', 1, 100) +
       toggle('controllerVibrationOn', 'Controller Vibration', 'Vibration shortcut.') +
-      '<div class="set-note">Keyboard: WASD / Arrows · F fire · Q weapon · I social · C phone · M map · P pause. Touch pads shown on phones. Scan for controller uses Gamepad API.</div>';
+      '<div class="set-note" style="text-align:left;line-height:1.7"><b>PC Controls (Minecraft-style)</b><br>' +
+      'Move: W A S D / Arrow Keys<br>' +
+      'Sprint / Nitro: Shift<br>' +
+      'Handbrake / Drift: Space<br>' +
+      'Enter / Exit Vehicle: E<br>' +
+      'Attack / Fire: F (or mouse click)<br>' +
+      'Weapon Wheel: Q &nbsp;|&nbsp; Social: I &nbsp;|&nbsp; Phone: C<br>' +
+      'Map: M &nbsp;|&nbsp; Pause: P / Esc<br>' +
+      'Horn: H &nbsp;|&nbsp; Radio: R<br>' +
+      'Mouse: look/camera · Click: action</div>';
   } else if (tab === 'bazaar') {
     content =
       toggle('bazaarAmbience', 'Bazaar Ambience', 'Crowd, khokha, chai-stall and market atmosphere.') +
@@ -633,6 +645,8 @@ function renderSettingsOverlay() {
     });
     b.addEventListener('mouseover', () => setSettingDesc(b.parentElement.getAttribute('data-desc') || ''));
   });
+  const dmToggle = overlay.querySelector('#toggleDesktopMode');
+  if (dmToggle) dmToggle.addEventListener('click', () => { setDesktopModeForced(!isDesktopModeForced()); renderSettingsOverlay(); });
   // bottom
   overlay.querySelectorAll('[data-settings-act]').forEach((b) => {
     b.addEventListener('click', () => {
@@ -2480,6 +2494,7 @@ function renderMainMenu() {
       '<span class="menu-label">' + label + '</span>' + hint + '</button>';
   }).join('');
 
+  const dm = isDesktopModeForced();
   overlay.innerHTML =
     '<div class="title-shell">' +
       '<div class="title-bg"></div><div class="title-fog"></div><div class="title-window"></div>' +
@@ -2491,6 +2506,7 @@ function renderMainMenu() {
         '<span>' + (started ? 'Continue The Game From Last Saved Game' : 'Start a new PAIGHOR journey') + '</span>' +
         '<span><b>[Enter]</b> Select <b>[Esc]</b> Quit</span>' +
       '</div>' +
+      '<div style="margin-top:10px;text-align:center;"><button type="button" id="btnDesktopMode" class="btn ghost" style="padding:8px 14px;font-size:11px;">' + (dm ? 'DESKTOP MODE: ON (tap for Mobile)' : 'DESKTOP MODE: OFF (tap for PC)') + '</button></div>' +
     '</div>';
 
   overlay.querySelectorAll('[data-menu-index]').forEach((b) => {
@@ -2506,6 +2522,8 @@ function renderMainMenu() {
       overlay.querySelectorAll('[data-menu-index]').forEach((x) => x.classList.toggle('active', Number(x.dataset.menuIndex) === menuIndex));
     });
   });
+  const dmBtn = overlay.querySelector('#btnDesktopMode');
+  if (dmBtn) dmBtn.addEventListener('click', (e) => { e.preventDefault(); setDesktopModeForced(!isDesktopModeForced()); renderMainMenu(); });
 }
 
 function showMenu() { renderMainMenu(); }
@@ -3045,8 +3063,22 @@ function setupOverlay() {
   });
 }
 
+function isDesktopModeForced() {
+  try { return localStorage.getItem('paighor_desktop_mode') === '1'; } catch (e) { return false; }
+}
+function setDesktopModeForced(on) {
+  try { localStorage.setItem('paighor_desktop_mode', on ? '1' : '0'); } catch (e) {}
+  window.PAIGHOR_FORCE_DESKTOP = !!on;
+  document.body.classList.toggle('desktop-mode', !!on);
+  if (on) { document.body.classList.remove('touch'); touchUI = false; const t = document.getElementById('touch'); if (t) t.style.display = 'none'; }
+  else { const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; if (isTouch) { document.body.classList.add('touch'); touchUI = true; const t = document.getElementById('touch'); if (t) t.style.display = ''; } }
+}
+window.PAIGHOR_FORCE_DESKTOP = isDesktopModeForced();
+
 function setupTouchControls() {
   const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+  const forceDesktop = !!(window.PAIGHOR_FORCE_DESKTOP);
+  if (forceDesktop) { document.body.classList.add('desktop-mode'); document.body.classList.remove('touch'); touchUI = false; return; }
   if (!isTouch) return;
   touchUI = true;
   document.body.classList.add('touch');

@@ -178,6 +178,24 @@ html, body {
 /* ---------- touch controls ---------- */
 #touch { display: none; }
 body.touch #touch { display: block; }
+body.desktop-mode #touch { display: none !important; }
+body.desktop-mode #hint { bottom: 24px; }
+body.desktop-mode #prompt { bottom: 72px; }
+
+/* Compact mobile controls so gameplay stays visible */
+body.touch #stick { width: 118px; height: 118px; left: 10px; bottom: 14px; }
+body.touch #knob { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+body.touch .pad { min-width: 56px; min-height: 44px; font-size: 10px; padding: 8px 8px; }
+body.touch #pads { right: 10px; bottom: 14px; gap: 8px; }
+body.touch #padsExtra { transform: scale(0.86); transform-origin: bottom left; }
+@media (max-width: 520px) {
+  body.touch #padsExtra { transform: scale(0.78); max-width: 58vw; }
+  body.touch #minimapWrap { transform: scale(0.82); transform-origin: top right; }
+  body.touch #speedo { transform: scale(0.86); transform-origin: bottom right; }
+  body.touch #questBox { max-width: 46vw; font-size: 10px; }
+  body.touch #cashCluster { transform: scale(0.88); transform-origin: top right; }
+}
+
 
 #stick {
   position: fixed;
