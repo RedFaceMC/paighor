@@ -2191,6 +2191,31 @@ body, button, input, select { font-family: var(--font-display); }
 #crosshair::before,#crosshair::after{ background: rgba(248,250,252,0.85); }
 #crosshair i{ background: var(--gold); box-shadow:none; }
 
+/* Template-inspired layout polish */
+.hud-brand-bar{ display:flex; align-items:center; gap:10px; justify-content:flex-end; }
+.act-pill{ font-size:10px; padding:4px 8px; border-radius:6px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.35); color:#f8d27a; font-weight:700; letter-spacing:.08em; }
+#questBox{ border-left:3px solid var(--emerald); }
+#questBox b{ color:#9ae6b4; }
+#questBox span{ font-size:14px; }
+#radioBox{ border:1px solid var(--border-subtle); }
+#speedo{ min-width:160px; }
+#speedo .dial span{ color:var(--text-main,#f8fafc); }
+#gear{ color:var(--gold); }
+#minimap{ border:2px solid rgba(255,255,255,0.16); }
+.tcorner.fire{ background:rgba(16,185,129,0.18); border-color:rgba(16,185,129,0.45); color:#d7fff0; }
+.tcorner.fire:active{ background:rgba(16,185,129,0.35); }
+/* Pause/map closer to template */
+.pause-top{ background:rgba(12,16,22,0.92); }
+.pause-shell.pause-rockstar{ background:rgba(10,14,20,0.94); }
+.atlas-legend{ background:rgba(12,16,22,0.72); }
+.legend-row i{ border-radius:50%; }
+/* Phone frame closer to template */
+#phone .phone-shell{ border:1px solid rgba(255,255,255,0.16); background:rgba(14,18,24,0.96); }
+.phone-tab.on{ background:rgba(34,197,94,0.14); color:#bbf7d0; border-color:rgba(34,197,94,0.35); }
+/* Weapon wheel closer */
+.wpn-center{ border-color:rgba(245,158,11,0.35); }
+.wpn.radial.on{ border-color:var(--emerald); box-shadow:0 0 0 2px rgba(34,197,94,0.22); }
+
 </style>
 </head>
 <body>
@@ -2203,14 +2228,15 @@ body, button, input, select { font-family: var(--font-display); }
 
 <div id="hud">
   <div id="playerCard" class="hud-card">
-    <div id="brand">PAIGHOR <span>پیغور</span></div>
+    <div class="hud-brand-bar"><div id="brand">PAIGHOR <span class="urdu-inline" lang="ur" dir="rtl">پیغور</span></div><span id="hud-act-pill" class="act-pill">KHAN · ACT 1</span></div>
     <div id="wantedState"></div>
     <div id="cash">Rs 12,500</div>
+    <div id="moneyToast"></div>
     <div id="stars"></div>
     <div id="hpStamina" class="status-icons" aria-label="Status icons">
       <i title="Health"></i><i title="Stamina"></i><i title="Food"></i><i title="Weapon"></i>
     </div>
-    <div id="regionTag">ISLAMABAD · اسلام آباد</div>
+    <div id="regionTag">MANSEHRA // SNOW • منسہرہ</div>
   </div>
   <div id="questBox" class="hud-card quest-box">
     <b id="questTitle">LUCK OF THE HUNT</b>
@@ -9182,6 +9208,8 @@ function syncRegionHUD() {
   const w = region.weather === 'rain' ? ' · RAIN'
     : region.weather === 'snow' ? ' · SNOW' : '';
   elRegion.textContent = region.name.toUpperCase() + ' // ' + region.urdu + ' • ' + (region.weather === 'rain' ? 'RAIN' : region.weather === 'snow' ? 'SNOW' : 'CLEAR');
+  const actPill = document.getElementById('hud-act-pill');
+  if (actPill) { try { const a = (typeof storyAct==='function'?storyAct(region.id):null); actPill.textContent = a ? (a.act + ': ' + a.title) : 'FREE ROAM'; } catch(e){} }
   document.body.dataset.region = region.id;
   if (document.documentElement && document.documentElement.style) {
     document.documentElement.style.setProperty('--region-top', '#' + region.env.top.toString(16).padStart(6, '0'));

@@ -1622,6 +1622,8 @@ function syncRegionHUD() {
   const w = region.weather === 'rain' ? ' · RAIN'
     : region.weather === 'snow' ? ' · SNOW' : '';
   elRegion.textContent = region.name.toUpperCase() + ' // ' + region.urdu + ' • ' + (region.weather === 'rain' ? 'RAIN' : region.weather === 'snow' ? 'SNOW' : 'CLEAR');
+  const actPill = document.getElementById('hud-act-pill');
+  if (actPill) { try { const a = (typeof storyAct==='function'?storyAct(region.id):null); actPill.textContent = a ? (a.act + ': ' + a.title) : 'FREE ROAM'; } catch(e){} }
   document.body.dataset.region = region.id;
   if (document.documentElement && document.documentElement.style) {
     document.documentElement.style.setProperty('--region-top', '#' + region.env.top.toString(16).padStart(6, '0'));
