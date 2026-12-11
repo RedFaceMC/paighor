@@ -2128,3 +2128,21 @@ body.touch #touchCorners{ display:block; }
   .tcorner.br2{ bottom:120px; }
   .tcorner.tr{ top:76px; }
 }
+
+/* Crosshair / aim */
+#crosshair{ position:absolute; left:50%; top:50%; width:18px; height:18px; margin:-9px 0 0 -9px; z-index:6; pointer-events:none; opacity:0.9; }
+#crosshair::before,#crosshair::after{ content:''; position:absolute; background:rgba(255,255,255,0.95); box-shadow:0 0 4px rgba(0,0,0,.8); }
+#crosshair::before{ left:8px; top:0; width:2px; height:18px; }
+#crosshair::after{ top:8px; left:0; width:18px; height:2px; }
+#crosshair i{ position:absolute; left:7px; top:7px; width:4px; height:4px; border-radius:50%; background:#10B981; box-shadow:0 0 6px rgba(16,185,129,.9); }
+body.menu #crosshair, body.paused #crosshair{ display:none; }
+
+/* Mobile fire button */
+.tcorner.fire{ right:10px; bottom:150px; width:64px; height:64px; border-radius:50%; font-size:12px; font-weight:900; letter-spacing:.04em; background:rgba(180,40,40,0.72); border:1px solid rgba(255,120,120,0.5); }
+.tcorner.fire:active{ transform:scale(0.96); background:rgba(220,50,50,0.88); }
+@media (max-width: 700px), (pointer: coarse) {
+  #crosshair{ width:14px; height:14px; margin:-7px 0 0 -7px; }
+  #crosshair::before{ left:6px; height:14px; }
+  #crosshair::after{ top:6px; width:14px; }
+  #crosshair i{ left:5px; top:5px; }
+}

@@ -311,20 +311,24 @@ function crowdReaction(x, z, type, radius) {
 }
 
 function findMeleeTarget(w) {
-  if (typeof peds === 'undefined' || !peds || typeof foot === 'undefined') return null;
+  if (typeof foot === 'undefined') return null;
   const px = (mode === 'car' && pc) ? pc.x : foot.x;
   const pz = (mode === 'car' && pc) ? pc.z : foot.z;
   const heading = (mode === 'car' && pc) ? pc.heading : foot.heading;
   const fwdX = Math.sin(heading), fwdZ = Math.cos(heading);
   let best = null, bestD = Infinity;
-  for (const p of peds) {
-    if (p.dead) continue;
-    const dx = p.x - px, dz = p.z - pz;
-    const d = Math.hypot(dx, dz);
-    if (d > w.range + 0.4 || d < 0.01) continue;
-    // in-front check
-    if ((dx * fwdX + dz * fwdZ) / d < -0.35) continue;
-    if (d < bestD) { best = p; bestD = d; }
+  const pools = [];
+  if (typeof peds !== 'undefined' && peds) pools.push(peds);
+  if (typeof policeFoot !== 'undefined' && policeFoot) pools.push(policeFoot);
+  for (const pool of pools) {
+    for (const p of pool) {
+      if (p.dead) continue;
+      const dx = p.x - px, dz = p.z - pz;
+      const d = Math.hypot(dx, dz);
+      if (d > w.range + 0.6 || d < 0.01) continue;
+      if ((dx * fwdX + dz * fwdZ) / d < -0.35) continue;
+      if (d < bestD) { best = p; bestD = d; }
+    }
   }
   return best;
 }
@@ -333,6 +337,7 @@ function findHitscanTargets(w) {
   if (typeof peds === 'undefined' || !peds || typeof camera === 'undefined') return [];
   let px = (mode === 'car' && pc) ? pc.x : (typeof foot !== 'undefined' ? foot.x : 0);
   let pz = (mode === 'car' && pc) ? pc.z : (typeof foot !== 'undefined' ? foot.z : 0);
+  let py = (mode === 'car') ? 1.2 : 1.4;
   let heading = (mode === 'car' && pc) ? pc.heading : (typeof foot !== 'undefined' ? foot.heading : 0);
   // drive-by shooting from windows: fire left / right / forward from inside vehicle
   if (mode === 'car' && pc && typeof vehicleDriveBySide === 'number' && vehicleDriveBySide !== 0) {
@@ -341,24 +346,68 @@ function findHitscanTargets(w) {
     px += fz * side * (pc.r || 1.4); pz += -fx * side * (pc.r || 1.4);
     heading += side * Math.PI / 2;
   }
-  const fwdX = Math.sin(heading), fwdZ = Math.cos(heading);
+  const aim = (typeof window !== 'undefined' && window.aimRay) ? window.aimRay : null;
+  const useAim = aim && mode !== 'car';
+  let dirX = Math.sin(heading), dirZ = Math.cos(heading), dirY = 0;
+  let ox = px, oy = py, oz = pz;
+  if (useAim) {
+    ox = aim.origin.x; oy = aim.origin.y; oz = aim.origin.z;
+    dirX = aim.dir.x; dirY = aim.dir.y; dirZ = aim.dir.z;
+  }
   const spread = w.spread || 0.03;
   const pellets = w.pellets || 1;
   const hits = [];
-  // simple cone ballistic approximation per pellet
   for (let n = 0; n < pellets; n++) {
     const ang = ((Math.random() - 0.5) * spread);
-    const dx = Math.sin(heading + ang), dz = Math.cos(heading + ang);
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    // spread in horizontal plane for simplicity
+    const dx = dirX * ca + dirZ * sa;
+    const dz = -dirX * sa + dirZ * ca;
+    const dy = dirY;
     let best = null, bestD = w.range;
     for (const p of peds) {
       if (p.dead) continue;
-      const rx = p.x - px, rz = p.z - pz;
+      const rx = p.x - ox, ry = (1.0 - oy), rz = p.z - oz;
       const d = Math.hypot(rx, rz);
       if (d < 0.01 || d > w.range) continue;
-      // check pellet direction against target vector within spread
-      const cosA = (rx * dx + rz * dz) / d;
-      if (cosA < Math.cos(Math.max(spread * 4, 0.09))) continue;
-      if (d < bestD) { best = p; bestD = d; }
+      // projection toward aim
+      let score;
+      if (useAim) {
+        const t = rx*dx + ry*dy + rz*dz;
+        if (t < 0 || t > w.range) continue;
+        const cxp = ox + dx*t, cyp = oy + dy*t, czp = oz + dz*t;
+        const close = Math.hypot(p.x-cxp, 1.0-cyp, p.z-czp);
+        if (close > 1.4) continue;
+        score = t;
+      } else {
+        const cosA = (rx * dx + rz * dz) / d;
+        if (cosA < Math.cos(Math.max(spread * 4, 0.09))) continue;
+        score = d;
+      }
+      if (score < bestD) { best = p; bestD = score; }
+    }
+    // also hit police foot targets
+    if (typeof policeFoot !== 'undefined' && policeFoot) {
+      for (const c of policeFoot) {
+        if (c.dead) continue;
+        const rx = c.x - ox, ry = (1.0 - oy), rz = c.z - oz;
+        const d = Math.hypot(rx, rz);
+        if (d < 0.01 || d > w.range) continue;
+        let score;
+        if (useAim) {
+          const t = rx*dx + ry*dy + rz*dz;
+          if (t < 0 || t > w.range) continue;
+          const cxp = ox + dx*t, cyp = oy + dy*t, czp = oz + dz*t;
+          const close = Math.hypot(c.x-cxp, 1.0-cyp, c.z-czp);
+          if (close > 1.6) continue;
+          score = t;
+        } else {
+          const cosA = (rx * dx + rz * dz) / d;
+          if (cosA < Math.cos(Math.max(spread * 4, 0.09))) continue;
+          score = d;
+        }
+        if (score < bestD) { best = c; bestD = score; }
+      }
     }
     if (best) hits.push(best);
   }

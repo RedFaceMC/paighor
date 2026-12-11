@@ -888,17 +888,56 @@ function spawnPolice() {
   beep(520, 0.12, 0.03, 'square');
 }
 
+function spawnPoliceFoot(x,z) {
+  const geo = new THREE.CylinderGeometry(0.35,0.45,1.8,8);
+  const mat = new THREE.MeshLambertMaterial({ color: 0x2f4f7a });
+  const body = new THREE.Mesh(geo, mat);
+  body.position.set(x,0.9,z);
+  scene.add(body);
+  policeFoot.push({ mesh: body, x, z, speed: 4.2, hp: 55, dead:false, attackCd: rand(0.2,0.8), stuck:0 });
+}
+
+function spawnPoliceHeli() {
+  if (policeHeli.length >= 1) return;
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.8,0.8,1.2), new THREE.MeshLambertMaterial({color:0x445566}));
+  body.position.y = 10; g.add(body);
+  const rotor = new THREE.Mesh(new THREE.BoxGeometry(4.5,0.05,0.3), new THREE.MeshLambertMaterial({color:0x222222}));
+  rotor.position.y = 10.6; g.add(rotor);
+  scene.add(g);
+  policeHeli.push({ mesh:g, rotor, x: (playerPosition().x||0)+60, z:(playerPosition().z||0)-60, y:10, t:0, fireCd:1.5 });
+}
+
+function cleanupPoliceExtras() {
+  policeFoot = policeFoot.filter((c) => {
+    if (!c.dead && wanted > 0) return true;
+    if (c.mesh) { scene.remove(c.mesh); c.mesh.geometry && c.mesh.geometry.dispose(); c.mesh.material && c.mesh.material.dispose && c.mesh.material.dispose(); }
+    return false;
+  });
+  if (wanted < 3) {
+    policeHeli = policeHeli.filter((h) => { if (h.mesh) scene.remove(h.mesh); return false; });
+  }
+}
+
 function updatePolice(dt) {
   const p = playerPosition();
-  const targetCount = wanted <= 0 ? 0 : Math.max(1, Math.min(4, Math.ceil(wanted / 1.1)));
+  const targetCount = wanted <= 0 ? 0 : Math.max(1, Math.min(4 + Math.floor(wanted), Math.ceil(wanted * 1.2)));
 
   if (wanted >= 0.9 && policeCars.length < targetCount) {
     copTimer -= dt;
     if (copTimer <= 0) {
       spawnPolice();
-      copTimer = 2.4;
+      copTimer = Math.max(0.8, 2.4 - wanted * 0.2);
     }
   }
+  // spawn foot police
+  const footTarget = wanted <= 0 ? 0 : Math.min(2 + Math.floor(wanted * 1.5), 10);
+  if (wanted >= 0.8 && policeFoot.length < footTarget && Math.random() < dt * 0.8) {
+    const a = rand(0, Math.PI*2); const d = rand(10, 28);
+    spawnPoliceFoot(p.x + Math.cos(a)*d, p.z + Math.sin(a)*d);
+  }
+  if (wanted >= 3) spawnPoliceHeli();
+  cleanupPoliceExtras();
 
   for (const c of policeCars) {
     const dx = p.x - c.x;
@@ -914,8 +953,16 @@ function updatePolice(dt) {
     const targetSpeed = (d > 20 ? 25 : 9) * (c.speedMul || wantedTier(wanted).speedMul || 1);
     c.speed = damp(c.speed, wanted <= 0 ? 0 : targetSpeed, 2.2, dt);
 
+    const prevX = c.x, prevZ = c.z;
     c.x += Math.sin(c.heading) * c.speed * dt;
     c.z += Math.cos(c.heading) * c.speed * dt;
+    const moved = Math.hypot(c.x-prevX, c.z-prevZ);
+    c.stuckT = (moved < 0.02 && d < 40 && wanted > 0) ? (c.stuckT||0) + dt : Math.max(0,(c.stuckT||0)-dt*0.5);
+    if ((c.stuckT||0) > 1.8 && !c.exited) {
+      c.exited = true;
+      spawnPoliceFoot(c.x + rand(-1,1), c.z + rand(-1,1));
+      if (wanted >= 3) spawnPoliceFoot(c.x + rand(-1,1), c.z + rand(-1,1));
+    }
 
     // building collision
     for (const b of buildings) {
@@ -959,6 +1006,66 @@ function updatePolice(dt) {
     if (wanted <= 0) c.leave += dt;
   }
 
+  // foot police: 1-2 stars baton melee, 3+ shoot
+  for (const c of policeFoot) {
+    if (c.dead) continue;
+    const dx = p.x - c.x, dz = p.z - c.z;
+    const d = Math.hypot(dx,dz) || 0.01;
+    const spd = (wanted >= 4 ? 6.2 : wanted >= 3 ? 5.4 : 4.6);
+    c.x += (dx/d) * spd * dt;
+    c.z += (dz/d) * spd * dt;
+    c.mesh.position.set(c.x,0.9,c.z);
+    c.mesh.lookAt(p.x,0.9,p.z);
+    c.attackCd -= dt;
+    if (d < 1.8 && c.attackCd <= 0) {
+      c.attackCd = wanted >= 3 ? 0.8 : 1.1;
+      if (wanted <= 2) {
+        // baton melee
+        pc.health = clamp((pc.health||100) - 6, 0, pc.maxHealth||100);
+        camShake = Math.max(camShake, 0.2);
+        showToast('POLICE BATON HIT', '#ff8a7a', 0.6);
+      } else {
+        // gunfire
+        const dmg = wanted >= 5 ? 10 : wanted >= 4 ? 8 : 6;
+        pc.health = clamp((pc.health||100) - dmg, 0, pc.maxHealth||100);
+        camShake = Math.max(camShake, 0.25);
+        emitSparks(p.x,1.2,p.z,4,0xffcc66);
+      }
+      if (pc.health <= 0 && typeof die === 'function') die();
+    } else if (wanted >= 3 && d < 45 && c.attackCd <= 0) {
+      c.attackCd = wanted >= 5 ? 0.35 : wanted >= 4 ? 0.55 : 0.75;
+      const chance = wanted >= 5 ? 0.45 : wanted >= 4 ? 0.35 : 0.22;
+      if (Math.random() < chance) {
+        const dmg = wanted >= 5 ? 8 : 6;
+        pc.health = clamp((pc.health||100) - dmg, 0, pc.maxHealth||100);
+        camShake = Math.max(camShake, 0.18);
+        emitSparks(p.x,1.2,p.z,3,0xffdd88);
+        if (pc.health <= 0 && typeof die === 'function') die();
+      }
+    }
+  }
+
+  // helicopter at 3+ stars
+  for (const h of policeHeli) {
+    h.t += dt;
+    const tx = p.x + Math.sin(h.t*0.4)*35;
+    const tz = p.z + Math.cos(h.t*0.4)*35;
+    h.x += (tx - h.x) * dt * 0.8;
+    h.z += (tz - h.z) * dt * 0.8;
+    h.mesh.position.set(h.x, h.y, h.z);
+    if (h.rotor) h.rotor.rotation.y += dt * 18;
+    h.fireCd -= dt;
+    if (wanted >= 3 && h.fireCd <= 0) {
+      h.fireCd = wanted >= 5 ? 0.5 : 0.9;
+      if (Math.random() < (wanted>=4?0.35:0.2)) {
+        pc.health = clamp((pc.health||100) - (wanted>=5?7:5), 0, pc.maxHealth||100);
+        camShake = Math.max(camShake,0.15);
+        emitSparks(p.x,1.0,p.z,2,0xffeeaa);
+        if (pc.health <= 0 && typeof die === 'function') die();
+      }
+    }
+  }
+
   if (wanted <= 0 && policeCars.length) {
     policeCars = policeCars.filter((c) => {
       if (c.leave > 5) {
@@ -969,6 +1076,91 @@ function updatePolice(dt) {
       return true;
     });
   }
+  if (wanted <= 0) cleanupPoliceExtras();
+}
+
+/* ==================== WEAPON PICKUPS (hidden spots, 5-min respawn) ==================== */
+let weaponPickups = [];
+const PICKUP_RESPAWN_MS = 5 * 60 * 1000;
+
+function makePickupMesh(color) {
+  const g = new THREE.Group();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(1.2,0.4,0.5), new THREE.MeshLambertMaterial({color: color||0x88cc88}));
+  box.position.y = 0.35; g.add(box);
+  const glow = new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.7,0.05,16), new THREE.MeshBasicMaterial({color:0x66ff99, transparent:true, opacity:0.35}));
+  glow.position.y = 0.05; g.add(glow);
+  return g;
+}
+
+function spawnWeaponPickups() {
+  // clear old
+  for (const p of weaponPickups) { if (p.mesh) scene.remove(p.mesh); }
+  weaponPickups = [];
+  const defs = [
+    {id:'ak47', name:'AK-47', color:0x8b6b3d, ammo:30},
+    {id:'shotgun', name:'Shotgun', color:0x666666, ammo:10},
+    {id:'glock', name:'9mm Pistol', color:0x99aacc, ammo:34},
+    {id:'snub', name:'Revolver', color:0xc0a060, ammo:10},
+    {id:'mp5', name:'MP5', color:0x556677, ammo:60},
+    {id:'hunting', name:'Hunting Rifle', color:0x7a5a3a, ammo:9},
+    {id:'tt_pistol', name:'TT Pistol', color:0x888888, ammo:14},
+  ];
+  const spots = [];
+  // hidden/side spots around map
+  for (let i=0;i<10;i++) {
+    const a = (i/10)*Math.PI*2;
+    const r = 120 + (i%3)*70;
+    spots.push({x: Math.cos(a)*r, z: Math.sin(a)*r});
+  }
+  // some near landmarks/corners
+  spots.push({x:-HALF+30,z:-HALF+30},{x:HALF-40,z:HALF-40},{x:-HALF+40,z:HALF-60},{x:HALF-60,z:-HALF+50});
+  for (let i=0;i<spots.length;i++) {
+    const def = defs[i % defs.length];
+    const m = makePickupMesh(def.color);
+    m.position.set(spots[i].x,0,spots[i].z);
+    scene.add(m);
+    weaponPickups.push({ ...def, x:spots[i].x, z:spots[i].z, mesh:m, available:true, respawnAt:0 });
+  }
+}
+
+function updateWeaponPickups(dt) {
+  const now = Date.now();
+  const ppos = playerPosition();
+  for (const p of weaponPickups) {
+    if (!p.available) {
+      if (now >= p.respawnAt) { p.available = true; if (p.mesh) p.mesh.visible = true; }
+      continue;
+    }
+    if (p.mesh) { p.mesh.rotation.y += dt*1.2; p.mesh.visible = true; }
+    const d = Math.hypot(ppos.x - p.x, ppos.z - p.z);
+    if (d < 2.2) {
+      // collect
+      if (typeof weaponState !== 'undefined' && weaponState.owned) weaponState.owned.add(p.id);
+      if (typeof WEAPONS !== 'undefined' && WEAPONS[p.id]) {
+        const w = WEAPONS[p.id];
+        if (w.loaded != null) w.loaded = Math.max(w.loaded||0, Math.min(w.magazine||0, (w.loaded||0) + p.ammo));
+        if (w.reserve != null) w.reserve = Math.min(w.reserveMax||999, (w.reserve||0) + p.ammo);
+        if (w.count != null) w.count = (w.count||0) + 1;
+      }
+      if (typeof weaponState !== 'undefined') weaponState.selected = p.id;
+      p.available = false;
+      p.respawnAt = now + PICKUP_RESPAWN_MS;
+      if (p.mesh) p.mesh.visible = false;
+      showToast('Picked up ' + p.name + ' (respawn 5 min)', '#8ef0a2', 1.6);
+      saveGame();
+    }
+  }
+}
+
+function drawPickupMinimap(ctx, k) {
+  const now = Date.now();
+  for (const p of weaponPickups) {
+    if (!p.available) continue;
+    const mx = (p.x + HALF) * k;
+    const mz = (p.z + HALF) * k;
+    ctx.fillStyle = '#66ff99';
+    ctx.fillRect(mx-2, mz-2, 4, 4);
+  }
 }
 
 function clearPolice() {
@@ -977,6 +1169,10 @@ function clearPolice() {
     disposeObject3D(c.mesh);
   }
   policeCars = [];
+  for (const c of policeFoot) { if (c.mesh) { scene.remove(c.mesh); if(c.mesh.geometry) c.mesh.geometry.dispose(); if(c.mesh.material) c.mesh.material.dispose(); } }
+  policeFoot = [];
+  for (const h of policeHeli) { if (h.mesh) scene.remove(h.mesh); }
+  policeHeli = [];
 }
 
 /* ============================================================
@@ -1875,6 +2071,7 @@ function drawMinimap() {
   mctx.save();
   mctx.translate(s/2 - (pp.x + HALF) * k, s/2 - (pp.z + HALF) * k);
   drawMapBlocks(mctx, k, false);
+  if (typeof drawPickupMinimap === 'function') drawPickupMinimap(mctx, k);
 
   if (region.river) {
     mctx.fillStyle = '#2d6373';
@@ -2029,6 +2226,16 @@ function setupMapUI() {
 
 function mapWeatherWord() {
   return region.weather === 'rain' ? 'RAIN' : region.weather === 'snow' ? 'SNOW' : 'CLEAR';
+}
+
+function updateAimRay() {
+  // aim ray from camera center for accurate shooting
+  try {
+    const dir = new THREE.Vector3(0,0,-1);
+    dir.applyQuaternion(camera.quaternion).normalize();
+    const origin = camera.position.clone();
+    window.aimRay = { origin, dir };
+  } catch (e) {}
 }
 
 function objectiveInfo() {
@@ -2445,10 +2652,13 @@ function updateGame(dt) {
   }
   if (typeof tickWeapons === 'function') tickWeapons(dt);
   if (typeof touchAttack !== 'undefined' && touchAttack && typeof attackWeapon === 'function' && !bigMapOpen) attackWeapon();
+  updateAimRay();
   updatePlayer(dt);
   updateTraffic(dt);
   updatePeds(dt);
   updatePolice(dt);
+  if (typeof spawnWeaponPickups === 'function' && weaponPickups.length === 0) spawnWeaponPickups();
+  if (typeof updateWeaponPickups === 'function') updateWeaponPickups(dt);
   updateMission();
   updateWanted(dt);
   updateEffects(dt);
@@ -3587,6 +3797,7 @@ function setupTouchControls() {
   pressOnce(document.getElementById('mBtnPause'), () => { if (state === 'playing') pauseGame(); else if (state === 'paused') resumeGame(); });
   pressOnce(document.getElementById('mBtnMap'), () => { if (state === 'playing') toggleBigMap(); });
   pressOnce(document.getElementById('mBtnFull'), () => { toggleFullscreenLandscape(); });
+  bindHold(document.getElementById('mBtnFire'), (v) => { touchAttack = v; if (v && state === 'playing' && typeof attackWeapon === 'function') attackWeapon(); });
   pressOnce(document.getElementById('btnHorn'), () => { if (mode === 'car') honk(); });
   pressOnce(document.getElementById('btnUnstick'), () => { if (mode === 'car') { resetCarToRoad(); showToast('CAR RESET'); } });
 
