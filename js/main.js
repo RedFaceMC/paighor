@@ -2282,7 +2282,7 @@ function pauseQuitHTML() {
       '<div class="pause-row">' +
         '<button class="btn ghost" data-act="title">QUIT TO MENU</button>' +
       '</div>' +
-    '</div>' +
+    '</div>'
   );
 }
 
