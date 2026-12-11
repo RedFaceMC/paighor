@@ -3468,6 +3468,11 @@ function setupTouchControls() {
     if (ctx.action === 'vehicle') toggleVehicle();
     else doContextAction();
   });
+  // Mobile corner/edge quick buttons
+  pressOnce(document.getElementById('mBtnPhone'), () => { if (state === 'playing') togglePhone(); else if (phoneOpen) { phoneOpen=false; renderPhoneOverlay(); } });
+  pressOnce(document.getElementById('mBtnWeapon'), () => { if (state === 'playing') toggleWeaponWheel(); });
+  pressOnce(document.getElementById('mBtnPause'), () => { if (state === 'playing') pauseGame(); else if (state === 'paused') resumeGame(); });
+  pressOnce(document.getElementById('mBtnMap'), () => { if (state === 'playing') toggleBigMap(); });
   pressOnce(document.getElementById('btnHorn'), () => { if (mode === 'car') honk(); });
   pressOnce(document.getElementById('btnUnstick'), () => { if (mode === 'car') { resetCarToRoad(); showToast('CAR RESET'); } });
 

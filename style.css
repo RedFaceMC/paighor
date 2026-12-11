@@ -2052,3 +2052,59 @@ body.touch #compassMeta{ top:54px; font-size:10px; }
   #phone.wheel-overlay{ align-items:center; justify-content:flex-end; padding:10px; }
   #phone .phone-shell{ width:min(360px, 96vw); max-height:82vh; }
 }
+
+/* ===== Mobile/GTA6 compact edge layout ===== */
+@media (max-width: 700px), (pointer: coarse) {
+  /* Pause/menu compact */
+  .pause-shell.pause-rockstar{ width:96vw; height:92vh; border-radius:10px; }
+  .pause-top{ padding:10px 12px; gap:8px; }
+  .pause-top .pause-mark{ font-size:16px; min-width:auto; }
+  .pause-top-right b{ font-size:14px; }
+  .pause-top-right span{ font-size:10px; }
+  .pause-top-tabs{ flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; gap:2px; }
+  .pause-top-tabs .pause-tab{ padding:8px 8px; font-size:9px; white-space:nowrap; }
+  .pause-shell.pause-rockstar .pause-body{ padding:12px; }
+  .pause-bottom-hint{ font-size:9px; padding:8px 10px; }
+
+  /* Phone: right edge, smaller */
+  #phone.wheel-overlay{ align-items:flex-end; justify-content:flex-end; padding:8px; background:rgba(3,6,10,0.18); }
+  #phone .phone-shell{ width:min(320px, 78vw); max-height:78vh; padding:10px; border-radius:22px; overflow:auto; }
+  .phone-top b{ font-size:11px; }
+  .phone-top span{ font-size:9px; }
+  .phone-tab{ padding:5px 6px; font-size:8px; }
+  .phone-browser-frame{ min-height:100px; }
+  .phone-iframe{ height:130px; }
+
+  /* Weapon wheel: smaller, centered but compact */
+  #weaponWheel.wheel-overlay{ padding:8px; align-items:center; justify-content:center; background:rgba(3,6,10,0.45); }
+  .wpn-wheel.radial-wheel{ width:300px; max-width:92vw; }
+  .wpn-ring{ width:290px; height:290px; transform:scale(0.82); transform-origin:top center; margin-bottom:-40px; }
+  .wpn.radial{ width:96px; min-height:56px; padding:6px; }
+  .wpn.radial b{ font-size:9px; }
+  .wpn.radial em{ font-size:11px; }
+  .wpn-center{ width:118px; height:118px; margin:-59px 0 0 -59px; }
+  .wpn-center-name{ font-size:14px; }
+  .wpn-center-ammo{ font-size:18px; }
+  .wpn-hint{ font-size:9px; padding:6px 8px; }
+
+  /* Main menu compact */
+  .title-shell{ padding:18px 16px; }
+  .menu-item{ padding:10px 0; }
+  .menu-label{ font-size:24px; }
+  .menu-num{ font-size:10px; }
+}
+
+/* Mobile corner buttons (GTA6-style, small, edges) */
+#touchCorners{ position:fixed; inset:0; pointer-events:none; z-index:7; display:none; }
+body.touch #touchCorners{ display:block; }
+.tcorner{ pointer-events:auto; position:absolute; width:42px; height:42px; border-radius:12px; border:1px solid rgba(255,255,255,0.14); background:rgba(12,16,22,0.62); color:#fff; font-size:18px; line-height:1; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(0,0,0,.28); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); padding:0; }
+.tcorner:active{ transform:scale(0.96); background:rgba(20,28,38,0.82); }
+.tcorner.tl{ top:10px; left:10px; }
+.tcorner.tr{ top:96px; right:10px; }
+.tcorner.mr{ right:10px; top:50%; margin-top:-20px; width:40px; height:40px; font-size:16px; }
+.tcorner.ml{ left:10px; top:50%; margin-top:-20px; width:40px; height:40px; font-size:16px; }
+@media (max-width: 420px){
+  .tcorner{ width:38px; height:38px; font-size:16px; }
+  .tcorner.mr{ bottom:200px; }
+  .tcorner.ml{ bottom:260px; }
+}
