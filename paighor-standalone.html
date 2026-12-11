@@ -1833,7 +1833,7 @@ body.touch #padsExtra {
 .title-shell .logo { margin: 8px 0 4px; font-size: clamp(38px, 7vw, 62px); color: #fff; letter-spacing: .14em; text-shadow: 0 4px 30px rgba(0,0,0,.8); }
 .title-shell .tag { color: #93a7bd; font-size: 11px; letter-spacing: .14em; margin-bottom: 20px; }
 .menu-list { display: flex; flex-direction: column; gap: 7px; max-width: 420px; margin: 0 auto; }
-.menu-item { appearance: none; display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: #cdd8e6; cursor: pointer; text-align: left; touch-action: none; }
+.menu-item { appearance: none; display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: #cdd8e6; cursor: pointer; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: rgba(255,210,120,0.25); user-select: none; }
 .menu-item .menu-num { font-size: 10px; color: #6f819a; }
 .menu-item .menu-label { font-size: 14px; font-weight: 800; letter-spacing: .14em; }
 .menu-item .menu-sub { display: block; font-size: 9px; color: #93a7bd; letter-spacing: .04em; margin-left: auto; }
@@ -2305,7 +2305,8 @@ const SKY_DAY_TOP = new THREE.Color(0x3d6fa6);
 const SKY_DAY_BOTTOM = new THREE.Color(0xc6d8e4);
 const SKY_NIGHT_TOP = new THREE.Color(0x0a1526);
 const SKY_NIGHT_BOTTOM = new THREE.Color(0x243750);
-const DUSK_COLOR = new THREE.Color(0xff8a4e);
+const DUSK_COLOR = new THREE.Color(0xff7a4a);
+const DUSK_PINK = new THREE.Color(0xff6fae);
 const FOG_DAY = new THREE.Color(0xb9cbd8);
 const FOG_NIGHT = new THREE.Color(0x172434);
 const GROUND_NIGHT = new THREE.Color(0x1d2634);
@@ -2324,7 +2325,9 @@ function updateEnvironment(hours) {
   const bottom = SKY_NIGHT_BOTTOM.clone().lerp(SKY_DAY_BOTTOM, day);
   if (dusk > 0.01) {
     bottom.lerp(DUSK_COLOR, dusk * 0.55);
+    bottom.lerp(DUSK_PINK, dusk * 0.18);
     top.lerp(DUSK_COLOR, dusk * 0.12);
+    top.lerp(DUSK_PINK, dusk * 0.10);
   }
 
   if (envTheme) {
@@ -7146,6 +7149,7 @@ let storyShownFor = '';
 let storyEndingShown = false;
 let pendingTravel = null;
 let menuIndex = 0;   // main menu selection
+let npcShoutT = 0;
 
 /* extended HUD state */
 let playerStamina = 350;
@@ -8085,6 +8089,21 @@ function dailyRoutine() {
   return 'normal';
 }
 
+const NPC_DIALOGUE = {
+  islamabad: ["Assalam-o-Alaikum!", "Ao bhai, chai piyo!", "Islamabad kitna pyara hai na?", "Photo lo, photo!", "Margalla ki hawa kamaal hai!"],
+  rawalpindi: ["Ao bhai, ao!", "Sasta le lo!", "Pindi boy!", "Chai garam hai!", "Bohat rush hai yaar!"],
+  peshawar: ["Ao bhai ao!", "Khairey?", "Chai piyo, mehmaan ho!", "Peshawar ki chapli famous hai!", "Qehwa try karo!"],
+  mansehra: ["Trout khao, garam hai!", "Thand hai na?", "Naran ka rasta idhar se hai!", "Chai piyo, garam ho jao!", "Mausam zabardast hai!"]
+};
+
+function npcShout(p) {
+  if (npcShoutT > 0) return;
+  const pool = NPC_DIALOGUE[region.id] || NPC_DIALOGUE.islamabad;
+  const line = pool[Math.floor(Math.random() * pool.length)];
+  showToast(line, '#ffd27a', 1.6);
+  npcShoutT = 4.5;
+}
+
 function nextPedTarget(p) {
   // 45% of trips are a proper road crossing
   if (Math.random() < 0.45) {
@@ -8164,7 +8183,9 @@ function updatePeds(dt) {
 
       // pedestrians bolt when the player's car bears down on them
       if (mode === 'car' && pd < 15 && Math.abs(pc.speed) > 4.5) {
+        const wasCalm = p.panic <= 0;
         p.panic = Math.max(p.panic, 1.2);
+        if (wasCalm && Math.random() < 0.12) npcShout(p);
       }
 
       if (p.panic > 0) {
@@ -9207,6 +9228,7 @@ function updateVisuals(dt) {
     toastT -= dt;
     if (toastT <= 0) toastEl.style.opacity = '0';
   }
+  if (npcShoutT > 0) npcShoutT -= dt;
 
   if (missionMarker.mesh && missionMarker.mesh.visible) {
     missionMarker.gem.rotation.y += dt * 2.2;
@@ -9598,8 +9620,17 @@ function renderMainMenu() {
     '</div>';
 
   overlay.querySelectorAll('[data-menu-index]').forEach((b) => {
-    b.addEventListener('click', () => { menuIndex = Number(b.dataset.menuIndex) || 0; menuSelect(); });
-    b.addEventListener('mouseover', () => { menuIndex = Number(b.dataset.menuIndex) || 0; renderMainMenu(); });
+    const idx = Number(b.dataset.menuIndex) || 0;
+    b.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      menuIndex = idx;
+      menuSelect();
+    });
+    b.addEventListener('mouseenter', () => {
+      menuIndex = idx;
+      overlay.querySelectorAll('[data-menu-index]').forEach((x) => x.classList.toggle('active', Number(x.dataset.menuIndex) === menuIndex));
+    });
   });
 }
 

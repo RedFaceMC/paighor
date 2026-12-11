@@ -23,6 +23,7 @@ let storyShownFor = '';
 let storyEndingShown = false;
 let pendingTravel = null;
 let menuIndex = 0;   // main menu selection
+let npcShoutT = 0;
 
 /* extended HUD state */
 let playerStamina = 350;
@@ -962,6 +963,21 @@ function dailyRoutine() {
   return 'normal';
 }
 
+const NPC_DIALOGUE = {
+  islamabad: ["Assalam-o-Alaikum!", "Ao bhai, chai piyo!", "Islamabad kitna pyara hai na?", "Photo lo, photo!", "Margalla ki hawa kamaal hai!"],
+  rawalpindi: ["Ao bhai, ao!", "Sasta le lo!", "Pindi boy!", "Chai garam hai!", "Bohat rush hai yaar!"],
+  peshawar: ["Ao bhai ao!", "Khairey?", "Chai piyo, mehmaan ho!", "Peshawar ki chapli famous hai!", "Qehwa try karo!"],
+  mansehra: ["Trout khao, garam hai!", "Thand hai na?", "Naran ka rasta idhar se hai!", "Chai piyo, garam ho jao!", "Mausam zabardast hai!"]
+};
+
+function npcShout(p) {
+  if (npcShoutT > 0) return;
+  const pool = NPC_DIALOGUE[region.id] || NPC_DIALOGUE.islamabad;
+  const line = pool[Math.floor(Math.random() * pool.length)];
+  showToast(line, '#ffd27a', 1.6);
+  npcShoutT = 4.5;
+}
+
 function nextPedTarget(p) {
   // 45% of trips are a proper road crossing
   if (Math.random() < 0.45) {
@@ -1041,7 +1057,9 @@ function updatePeds(dt) {
 
       // pedestrians bolt when the player's car bears down on them
       if (mode === 'car' && pd < 15 && Math.abs(pc.speed) > 4.5) {
+        const wasCalm = p.panic <= 0;
         p.panic = Math.max(p.panic, 1.2);
+        if (wasCalm && Math.random() < 0.12) npcShout(p);
       }
 
       if (p.panic > 0) {
@@ -2084,6 +2102,7 @@ function updateVisuals(dt) {
     toastT -= dt;
     if (toastT <= 0) toastEl.style.opacity = '0';
   }
+  if (npcShoutT > 0) npcShoutT -= dt;
 
   if (missionMarker.mesh && missionMarker.mesh.visible) {
     missionMarker.gem.rotation.y += dt * 2.2;
@@ -2475,8 +2494,17 @@ function renderMainMenu() {
     '</div>';
 
   overlay.querySelectorAll('[data-menu-index]').forEach((b) => {
-    b.addEventListener('click', () => { menuIndex = Number(b.dataset.menuIndex) || 0; menuSelect(); });
-    b.addEventListener('mouseover', () => { menuIndex = Number(b.dataset.menuIndex) || 0; renderMainMenu(); });
+    const idx = Number(b.dataset.menuIndex) || 0;
+    b.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      menuIndex = idx;
+      menuSelect();
+    });
+    b.addEventListener('mouseenter', () => {
+      menuIndex = idx;
+      overlay.querySelectorAll('[data-menu-index]').forEach((x) => x.classList.toggle('active', Number(x.dataset.menuIndex) === menuIndex));
+    });
   });
 }
 

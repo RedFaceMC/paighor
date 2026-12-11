@@ -1825,7 +1825,7 @@ body.touch #padsExtra {
 .title-shell .logo { margin: 8px 0 4px; font-size: clamp(38px, 7vw, 62px); color: #fff; letter-spacing: .14em; text-shadow: 0 4px 30px rgba(0,0,0,.8); }
 .title-shell .tag { color: #93a7bd; font-size: 11px; letter-spacing: .14em; margin-bottom: 20px; }
 .menu-list { display: flex; flex-direction: column; gap: 7px; max-width: 420px; margin: 0 auto; }
-.menu-item { appearance: none; display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: #cdd8e6; cursor: pointer; text-align: left; touch-action: none; }
+.menu-item { appearance: none; display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: #cdd8e6; cursor: pointer; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: rgba(255,210,120,0.25); user-select: none; }
 .menu-item .menu-num { font-size: 10px; color: #6f819a; }
 .menu-item .menu-label { font-size: 14px; font-weight: 800; letter-spacing: .14em; }
 .menu-item .menu-sub { display: block; font-size: 9px; color: #93a7bd; letter-spacing: .04em; margin-left: auto; }

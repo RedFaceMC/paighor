@@ -199,7 +199,8 @@ const SKY_DAY_TOP = new THREE.Color(0x3d6fa6);
 const SKY_DAY_BOTTOM = new THREE.Color(0xc6d8e4);
 const SKY_NIGHT_TOP = new THREE.Color(0x0a1526);
 const SKY_NIGHT_BOTTOM = new THREE.Color(0x243750);
-const DUSK_COLOR = new THREE.Color(0xff8a4e);
+const DUSK_COLOR = new THREE.Color(0xff7a4a);
+const DUSK_PINK = new THREE.Color(0xff6fae);
 const FOG_DAY = new THREE.Color(0xb9cbd8);
 const FOG_NIGHT = new THREE.Color(0x172434);
 const GROUND_NIGHT = new THREE.Color(0x1d2634);
@@ -218,7 +219,9 @@ function updateEnvironment(hours) {
   const bottom = SKY_NIGHT_BOTTOM.clone().lerp(SKY_DAY_BOTTOM, day);
   if (dusk > 0.01) {
     bottom.lerp(DUSK_COLOR, dusk * 0.55);
+    bottom.lerp(DUSK_PINK, dusk * 0.18);
     top.lerp(DUSK_COLOR, dusk * 0.12);
+    top.lerp(DUSK_PINK, dusk * 0.10);
   }
 
   if (envTheme) {
