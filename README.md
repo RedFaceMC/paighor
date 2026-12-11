@@ -9,6 +9,19 @@ The full document (4 regions, 5 acts, stealth raids, inventory, wildlife,
 story characters) is a multi-year AAA production. This slice builds the
 core loop first and is meant to be expanded.
 
+## Play online (GitHub Pages)
+
+The game is published at: https://redfacemc.github.io/paighor/
+
+Or serve the folder locally:
+
+```
+python3 -m http.server 8765
+# then open http://127.0.0.1:8765/
+```
+
+A single-file build is also included: `paighor-standalone.html`.
+
 ## Run
 
 Open `index.html` in the AntiGem chat (the app serves it from disk) or in a
