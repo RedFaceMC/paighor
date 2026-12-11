@@ -7259,6 +7259,28 @@ if (btnFs) {
     }
   });
 }
+
+// HUD quick buttons: phone, full map, exit vehicle, drift, nitro
+const hudPhone = document.getElementById('hPhone');
+if (hudPhone) {
+  hudPhone.addEventListener('click', () => { if (state === 'playing') togglePhone(); });
+}
+const hudMap = document.getElementById('hMap');
+if (hudMap) {
+  hudMap.addEventListener('click', () => { if (state === 'playing') toggleBigMap(); });
+}
+const hudExit = document.getElementById('hExit');
+if (hudExit) {
+  hudExit.addEventListener('click', () => { if (state === 'playing') toggleVehicle(); });
+}
+const hudDrift = document.getElementById('hDrift');
+if (hudDrift) {
+  hudDrift.addEventListener('click', () => { touchDrift = !touchDrift; });
+}
+const hudNitro = document.getElementById('hNitro');
+if (hudNitro) {
+  hudNitro.addEventListener('click', () => { touchNitro = !touchNitro; });
+}
 const btnExit = document.getElementById('btnExit');
 const btnMap = document.getElementById('btnMap');
 const minimap = document.getElementById('minimap');
