@@ -194,13 +194,24 @@ const elSpeed = document.getElementById('speed');
 const elGear = document.getElementById('gear');
 const elHint = document.getElementById('hint');
 const btnFs = document.getElementById('fsBtn');
-if (btnFs) {
-  btnFs.addEventListener('click', () => {
-    if (document.documentElement.requestFullscreen) {
-      if (document.fullscreenElement) document.exitFullscreen();
-      else document.documentElement.requestFullscreen();
+async function toggleFullscreenLandscape() {
+  try {
+    if (document.fullscreenElement) {
+      if (screen.orientation && screen.orientation.unlock) try { screen.orientation.unlock(); } catch (e) {}
+      await document.exitFullscreen();
+      return;
     }
-  });
+    const el = document.documentElement;
+    if (el.requestFullscreen) await el.requestFullscreen();
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    // Try to lock landscape on phones (works after fullscreen on supported browsers)
+    if (screen.orientation && screen.orientation.lock) {
+      try { await screen.orientation.lock('landscape'); } catch (e) { /* not supported */ }
+    }
+  } catch (e) { /* ignore */ }
+}
+if (btnFs) {
+  btnFs.addEventListener('click', () => { toggleFullscreenLandscape(); });
 }
 
 // HUD quick buttons: phone, full map, exit vehicle, drift, nitro
@@ -3473,6 +3484,7 @@ function setupTouchControls() {
   pressOnce(document.getElementById('mBtnWeapon'), () => { if (state === 'playing') toggleWeaponWheel(); });
   pressOnce(document.getElementById('mBtnPause'), () => { if (state === 'playing') pauseGame(); else if (state === 'paused') resumeGame(); });
   pressOnce(document.getElementById('mBtnMap'), () => { if (state === 'playing') toggleBigMap(); });
+  pressOnce(document.getElementById('mBtnFull'), () => { toggleFullscreenLandscape(); });
   pressOnce(document.getElementById('btnHorn'), () => { if (mode === 'car') honk(); });
   pressOnce(document.getElementById('btnUnstick'), () => { if (mode === 'car') { resetCarToRoad(); showToast('CAR RESET'); } });
 

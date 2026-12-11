@@ -2108,3 +2108,5 @@ body.touch #touchCorners{ display:block; }
   .tcorner.mr{ bottom:200px; }
   .tcorner.ml{ bottom:260px; }
 }
+
+.tcorner.br2{ right:10px; bottom:150px; width:38px; height:38px; font-size:16px; }
