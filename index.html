@@ -119,43 +119,34 @@
 <div id="touch">
   <div id="stick"><div id="knob"></div></div>
   <div id="pads">
+    <button class="pad" id="btnInteract" aria-label="Interact">E</button>
+    <button class="pad" id="btnSprint" aria-label="Sprint">SPRINT</button>
+  </div>
+  <!-- hidden legacy buttons kept for JS bindings (not shown) -->
+  <div id="padsExtra" aria-hidden="true" style="display:none !important">
     <button class="pad mini" id="btnMap" aria-label="Map">MAP</button>
     <button class="pad" id="btnDrift" aria-label="Drift">DRIFT</button>
     <button class="pad" id="btnNitro" aria-label="Nitro / sprint">NITRO</button>
     <button class="pad mini" id="btnExit" aria-label="Enter or exit vehicle">EXIT</button>
-  </div>
-
-  <div id="padsExtra" aria-label="Mobile controls">
-    <div class="pads-row pads-actions">
-      <button class="pad" id="btnAttack" aria-label="Attack / shoot / melee">FIRE</button>
-      <button class="pad" id="btnWeapon" aria-label="Weapon wheel">WEAPON</button>
-      <button class="pad mini" id="btnReload" aria-label="Reload">RELOAD</button>
-      <button class="pad mini" id="btnSocial" aria-label="Social interactions">SOCIAL</button>
-    </div>
-    <div class="pads-row pads-actions">
-      <button class="pad mini" id="btnPhone" aria-label="Phone">PHONE</button>
-      <button class="pad mini" id="btnCover" aria-label="Cover / blend in crowd">COVER</button>
-      <button class="pad mini" id="btnSprint" aria-label="Sprint / nitro">SPRINT</button>
-      <button class="pad mini" id="btnPause" aria-label="Pause">PAUSE</button>
-    </div>
-    <div class="pads-row pads-actions">
-      <button class="pad mini" id="btnTravel" aria-label="Travel">TRAVEL</button>
-      <button class="pad mini" id="btnSteal" aria-label="Steal / enter nearest">STEAL</button>
-      <button class="pad mini" id="btnHorn" aria-label="Horn">HORN</button>
-      <button class="pad mini" id="btnUnstick" aria-label="Unstick car">RESET</button>
-    </div>
-    <div class="pads-row pads-actions" id="padsVehicle">
-      <button class="pad mini" id="btnDuck" aria-label="Duck under dashboard">DUCK</button>
-      <button class="pad mini" id="btnRadio" aria-label="Radio station">RADIO</button>
-      <button class="pad mini" id="btnDriveLeft" aria-label="Drive-by left window">L-FIRE</button>
-      <button class="pad mini" id="btnDriveRight" aria-label="Drive-by right window">R-FIRE</button>
-    </div>
-    <div class="pads-row pads-actions">
-      <button class="pad mini" id="btnGas" aria-label="Accelerate">GAS</button>
-      <button class="pad mini" id="btnBrake" aria-label="Brake / reverse">BRAKE</button>
-      <button class="pad mini" id="btnTrunk" aria-label="Store in trunk">TRUNK</button>
-      <button class="pad mini" id="btnLoadShed" aria-label="Load-shedding darkness">POWER</button>
-    </div>
+    <button class="pad" id="btnAttack" aria-label="Attack / shoot / melee">FIRE</button>
+    <button class="pad" id="btnWeapon" aria-label="Weapon wheel">WEAPON</button>
+    <button class="pad mini" id="btnReload" aria-label="Reload">RELOAD</button>
+    <button class="pad mini" id="btnSocial" aria-label="Social interactions">SOCIAL</button>
+    <button class="pad mini" id="btnPhone" aria-label="Phone">PHONE</button>
+    <button class="pad mini" id="btnCover" aria-label="Cover / blend in crowd">COVER</button>
+    <button class="pad mini" id="btnPause" aria-label="Pause">PAUSE</button>
+    <button class="pad mini" id="btnTravel" aria-label="Travel">TRAVEL</button>
+    <button class="pad mini" id="btnSteal" aria-label="Steal / enter nearest">STEAL</button>
+    <button class="pad mini" id="btnHorn" aria-label="Horn">HORN</button>
+    <button class="pad mini" id="btnUnstick" aria-label="Unstick car">RESET</button>
+    <button class="pad mini" id="btnDuck" aria-label="Duck under dashboard">DUCK</button>
+    <button class="pad mini" id="btnRadio" aria-label="Radio station">RADIO</button>
+    <button class="pad mini" id="btnDriveLeft" aria-label="Drive-by left window">L-FIRE</button>
+    <button class="pad mini" id="btnDriveRight" aria-label="Drive-by right window">R-FIRE</button>
+    <button class="pad mini" id="btnGas" aria-label="Accelerate">GAS</button>
+    <button class="pad mini" id="btnBrake" aria-label="Brake / reverse">BRAKE</button>
+    <button class="pad mini" id="btnTrunk" aria-label="Store in trunk">TRUNK</button>
+    <button class="pad mini" id="btnLoadShed" aria-label="Load-shedding darkness">POWER</button>
   </div>
 </div>
 

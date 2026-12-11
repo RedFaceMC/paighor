@@ -25,6 +25,41 @@ let pendingTravel = null;
 let menuIndex = 0;   // main menu selection
 let npcShoutT = 0;
 
+const DEFAULT_KEYBINDS = {
+  forward:'KeyW', backward:'KeyS', left:'KeyA', right:'KeyD',
+  sprint:'ShiftLeft', jump:'Space', interact:'KeyE', vehicle:'KeyF',
+  fire:'Mouse2', reload:'KeyR', crouch:'KeyC', pause:'Escape',
+  map:'KeyM', goals:'KeyG', horn:'KeyH'
+};
+function loadKeybinds() {
+  try {
+    const raw = localStorage.getItem('paighor_keybinds');
+    if (!raw) return { ...DEFAULT_KEYBINDS };
+    const d = JSON.parse(raw);
+    return { ...DEFAULT_KEYBINDS, ...(d && typeof d === 'object' ? d : {}) };
+  } catch (e) { return { ...DEFAULT_KEYBINDS }; }
+}
+function saveKeybinds() {
+  try { localStorage.setItem('paighor_keybinds', JSON.stringify(keybinds)); } catch (e) {}
+}
+let keybinds = loadKeybinds();
+function bindLabel(code) {
+  if (!code) return '?';
+  if (code === 'Mouse0') return 'LMB';
+  if (code === 'Mouse2') return 'RMB';
+  if (code === 'Mouse1') return 'MMB';
+  return code.replace('Key','').replace('Digit','').replace('Arrow','Arrow ').replace('Left',' Left').replace('Right',' Right').replace('Control','Ctrl').replace('Shift','Shift').replace('Space','Space').replace('Escape','Esc').trim();
+}
+function isBindDown(action) {
+  const code = keybinds[action];
+  if (!code) return false;
+  if (code === 'Mouse0') return !!mouseDown0;
+  if (code === 'Mouse2') return !!mouseDown2;
+  return keys.has(code);
+}
+let mouseDown0 = false;
+let mouseDown2 = false;
+
 /* extended HUD state */
 let playerStamina = 350;
 const staminaMax = 350;
@@ -514,7 +549,7 @@ function renderSettingsOverlay() {
   const tab = gameSettings.activeTab || 'graphics';
   const tabs = [
     ['graphics', 'GRAPHICS'], ['display', 'DISPLAY'], ['audio', 'AUDIO'], ['control', 'CONTROL'],
-    ['bazaar', 'BAZAAR'], ['online', 'ONLINE'], ['accessibility', 'ACCESSIBILITY']
+    ['keybinds', 'KEYBINDS'], ['bazaar', 'BAZAAR'], ['online', 'ONLINE'], ['accessibility', 'ACCESSIBILITY']
   ];
 
   function slider(key, label, desc, min, max, step) {
@@ -564,15 +599,29 @@ function renderSettingsOverlay() {
       slider('sensitivity', 'Sensitivity', 'Steering and camera sensitivity.', 1, 100) +
       toggle('controllerVibrationOn', 'Controller Vibration', 'Vibration shortcut.') +
       '<div class="set-note" style="text-align:left;line-height:1.7"><b>PC Controls (Minecraft-style)</b><br>' +
-      'Move: W A S D / Arrow Keys<br>' +
-      'Sprint / Nitro: Shift<br>' +
-      'Handbrake / Drift: Space<br>' +
-      'Enter / Exit Vehicle: E<br>' +
-      'Attack / Fire: F (or mouse click)<br>' +
-      'Weapon Wheel: Q &nbsp;|&nbsp; Social: I &nbsp;|&nbsp; Phone: C<br>' +
-      'Map: M &nbsp;|&nbsp; Pause: P / Esc<br>' +
-      'Horn: H &nbsp;|&nbsp; Radio: R<br>' +
-      'Mouse: look/camera · Click: action</div>';
+      'Move: ' + bindLabel(keybinds.forward) + ' ' + bindLabel(keybinds.left) + ' ' + bindLabel(keybinds.backward) + ' ' + bindLabel(keybinds.right) + ' / Arrow Keys<br>' +
+      'Sprint / Nitro: ' + bindLabel(keybinds.sprint) + '<br>' +
+      'Jump / Handbrake: ' + bindLabel(keybinds.jump) + '<br>' +
+      'Interact / Talk / Eat: ' + bindLabel(keybinds.interact) + '<br>' +
+      'Steal / Drive Car: ' + bindLabel(keybinds.vehicle) + '<br>' +
+      'Fire / Shoot: ' + bindLabel(keybinds.fire) + '<br>' +
+      'Reload: ' + bindLabel(keybinds.reload) + ' &nbsp;|&nbsp; Crouch: ' + bindLabel(keybinds.crouch) + '<br>' +
+      'Map: ' + bindLabel(keybinds.map) + ' &nbsp;|&nbsp; Goals: ' + bindLabel(keybinds.goals) + ' &nbsp;|&nbsp; Pause: ' + bindLabel(keybinds.pause) + '<br>' +
+      'Horn: ' + bindLabel(keybinds.horn) + '<br>' +
+      'Mouse: look/camera · Click: action</div>' +
+      '<div class="set-note">To change keys, open the KEYBINDS tab.</div>';
+  } else if (tab === 'keybinds') {
+    const rows = [
+      ['forward','Move Forward'],['backward','Move Backward'],['left','Move Left'],['right','Move Right'],
+      ['sprint','Sprint'],['jump','Jump / Handbrake'],['interact','Interact / Talk / Eat / Sit'],
+      ['vehicle','Steal / Drive Car'],['fire','Fire / Shoot'],['reload','Reload'],['crouch','Crouch'],
+      ['pause','Pause / Menu'],['map','Map'],['goals','Goals'],['horn','Horn']
+    ];
+    content =
+      '<div class="set-note" style="text-align:left;margin-bottom:8px"><b>CONTROLS - Choose Your Keys</b><br>Click Change, then press a key (or mouse button for Fire).</div>' +
+      rows.map(([k,label]) => '<div class="set-row" data-desc="<b>' + label + '</b><span>Click Change then press a new key.</span>"><span>' + label + '</span><b id="bind_' + k + '" style="min-width:70px;text-align:center">' + bindLabel(keybinds[k]) + '</b><button type="button" class="btn ghost" data-bind="' + k + '" style="padding:6px 10px;font-size:10px">Change</button></div>').join('') +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn ghost" id="bindReset">Reset to Default</button></div>' +
+      '<div class="set-note">Saved to localStorage (paighor_keybinds). Desktop auto-detected on wide screens; use Desktop Mode toggle in Display tab.</div>';
   } else if (tab === 'bazaar') {
     content =
       toggle('bazaarAmbience', 'Bazaar Ambience', 'Crowd, khokha, chai-stall and market atmosphere.') +
@@ -647,6 +696,35 @@ function renderSettingsOverlay() {
   });
   const dmToggle = overlay.querySelector('#toggleDesktopMode');
   if (dmToggle) dmToggle.addEventListener('click', () => { setDesktopModeForced(!isDesktopModeForced()); renderSettingsOverlay(); });
+
+  // keybinds
+  overlay.querySelectorAll('[data-bind]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const action = b.dataset.bind;
+      b.textContent = 'Press Any Key...';
+      b.style.background = '#ffd45a';
+      b.style.color = '#111';
+      const cleanup = () => { window.removeEventListener('keydown', onKey, true); window.removeEventListener('mousedown', onMouse, true); };
+      const done = (code) => {
+        cleanup();
+        const conflict = Object.keys(keybinds).find(k => k !== action && keybinds[k] === code);
+        if (conflict) {
+          const ok = confirm('This key is already used for ' + conflict + '. Replace?');
+          if (!ok) { renderSettingsOverlay(); return; }
+          keybinds[conflict] = '';
+        }
+        keybinds[action] = code;
+        saveKeybinds();
+        renderSettingsOverlay();
+      };
+      const onKey = (e) => { e.preventDefault(); e.stopPropagation(); if (e.code === 'Escape') { cleanup(); renderSettingsOverlay(); return; } done(e.code); };
+      const onMouse = (e) => { if (e.button === 0) { e.preventDefault(); done('Mouse0'); } else if (e.button === 2) { e.preventDefault(); done('Mouse2'); } };
+      window.addEventListener('keydown', onKey, true);
+      window.addEventListener('mousedown', onMouse, true);
+    });
+  });
+  const bindReset = overlay.querySelector('#bindReset');
+  if (bindReset) bindReset.addEventListener('click', () => { keybinds = { ...DEFAULT_KEYBINDS }; saveKeybinds(); renderSettingsOverlay(); });
   // bottom
   overlay.querySelectorAll('[data-settings-act]').forEach((b) => {
     b.addEventListener('click', () => {
@@ -1510,13 +1588,13 @@ function updateHUD(dt) {
 
   if (btnExit) btnExit.textContent = mode === 'car' ? 'EXIT' : 'ENTER';
 
-  const near = mode === 'foot' ? nearbyVehicle(6.2) : null;
-  if (near) {
-    const touchHint = touchUI ? 'TAP ENTER' : 'E';
-    elPrompt.textContent = touchHint + ' · ENTER ' + near.entry.name.toUpperCase();
+  const ctx = getContextAction();
+  if (ctx) {
+    elPrompt.innerHTML = '<span class="k">' + ctx.key + '</span>' + ctx.label;
     elPrompt.classList.add('show');
   } else {
     elPrompt.classList.remove('show');
+    elPrompt.innerHTML = '';
   }
 
   drawCompass();
@@ -1526,6 +1604,47 @@ function updateHUD(dt) {
     mmAcc = 0;
     drawMinimap();
   }
+}
+
+function getContextAction() {
+  const p = playerPosition();
+  if (mode === 'car') {
+    return { key: bindLabel(keybinds.vehicle), label: 'Exit Car', action: 'vehicle' };
+  }
+  const near = nearbyVehicle(2.8);
+  if (near) {
+    const owned = playerCar && near.entry === playerCar;
+    const label = owned ? 'Drive Car' : 'Steal Car';
+    return { key: bindLabel(keybinds.vehicle), label, action: 'vehicle', entry: near.entry };
+  }
+  // nearest NPC (simple)
+  let bestNpc = null, bestD = 2.4;
+  if (typeof peds !== 'undefined' && peds) {
+    for (const ped of peds) {
+      if (ped.dead) continue;
+      const d = Math.hypot(ped.x - p.x, ped.z - p.z);
+      if (d < bestD) { bestD = d; bestNpc = ped; }
+    }
+  }
+  if (bestNpc) {
+    if (bestNpc.kind === 'vendor') return { key: bindLabel(keybinds.interact), label: 'Buy Chai  Rs 80', action: 'buyChai', ped: bestNpc };
+    if (bestNpc.kind === 'police') return { key: bindLabel(keybinds.interact), label: 'Talk to Police', action: 'talk', ped: bestNpc };
+    return { key: bindLabel(keybinds.interact), label: 'Talk', action: 'talk', ped: bestNpc };
+  }
+  // mission marker
+  if (missionMarker && Math.hypot(missionMarker.x - p.x, missionMarker.z - p.z) < 4.5) {
+    return { key: bindLabel(keybinds.interact), label: (currentMission ? currentMission.title : 'Mission'), action: 'mission' };
+  }
+  return null;
+}
+
+function doContextAction() {
+  const ctx = getContextAction();
+  if (!ctx) return;
+  if (ctx.action === 'vehicle') { toggleVehicle(); return; }
+  if (ctx.action === 'talk') { showToast(pick(NPC_DIALOGUE[region.id] || NPC_DIALOGUE.islamabad), '#ffd27a', 1.8); return; }
+  if (ctx.action === 'buyChai') { if (cash >= 80) { cash -= 80; health = clamp(health + 8, 0, 100); showToast('+50 Health  -  Chai garam!', '#9df2ad', 1.6); } else showToast('Not enough cash', '#ff8a7a', 1.2); return; }
+  if (ctx.action === 'mission') { /* mission pickup handled by existing logic */ return; }
 }
 
 const DISTRICT_ZONES = [
@@ -2821,9 +2940,19 @@ function setupKeyboard() {
       respawnGame();
       return;
     }
-    if (e.code === 'KeyE' && state === 'playing' && !bigMapOpen) toggleVehicle();
-    if (e.code === 'KeyF' && state === 'playing' && !bigMapOpen) {
-      if (typeof attackWeapon === 'function') attackWeapon();
+    if ((e.code === keybinds.vehicle || e.code === 'KeyF') && state === 'playing' && !bigMapOpen) {
+      const near = (mode === 'foot') ? nearbyVehicle(2.8) : null;
+      if (mode === 'car' || near) toggleVehicle();
+      else if (typeof attackWeapon === 'function') attackWeapon();
+    }
+    if ((e.code === keybinds.interact || e.code === 'KeyE') && state === 'playing' && !bigMapOpen) {
+      const ctx = getContextAction();
+      if (ctx && ctx.action !== 'vehicle') doContextAction();
+      else {
+        // fallback: if near car allow enter via E too
+        const near = (mode === 'foot') ? nearbyVehicle(2.8) : null;
+        if (near && mode !== 'car') toggleVehicle();
+      }
     }
     if (e.code === 'KeyQ' && state === 'playing' && !bigMapOpen) toggleWeaponWheel();
     if (e.code === 'KeyI' && state === 'playing' && !bigMapOpen) toggleSocialWheel();
@@ -2877,6 +3006,18 @@ function setupKeyboard() {
     if (e.code === 'BracketLeft' || e.code === 'BracketRight') vehicleDriveBySide = 0;
   });
   window.addEventListener('blur', () => keys.clear());
+  window.addEventListener('contextmenu', (e) => { if (state === 'playing') e.preventDefault(); });
+  window.addEventListener('mousedown', (e) => {
+    if (e.button===0) mouseDown0=true;
+    if (e.button===2) mouseDown2=true;
+    if (state !== 'playing' || bigMapOpen) return;
+    const code = e.button===2 ? 'Mouse2' : 'Mouse0';
+    if (keybinds.fire === code) { if (typeof attackWeapon === 'function') attackWeapon(); e.preventDefault(); }
+  });
+  window.addEventListener('mouseup', (e) => {
+    if (e.button===0) mouseDown0=false;
+    if (e.button===2) mouseDown2=false;
+  });
 }
 
 function renderPhoneOverlay() {
@@ -3064,14 +3205,23 @@ function setupOverlay() {
 }
 
 function isDesktopModeForced() {
-  try { return localStorage.getItem('paighor_desktop_mode') === '1'; } catch (e) { return false; }
+  try {
+    const v = localStorage.getItem('paighor_desktop_mode');
+    if (v === '1') return true;
+    if (v === '0') return false;
+    // auto-detect: wide screen + fine pointer (desktop / desktop-site)
+    const wide = window.innerWidth > 1024;
+    const fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    return !!(wide && (fine || !coarse));
+  } catch (e) { return false; }
 }
 function setDesktopModeForced(on) {
   try { localStorage.setItem('paighor_desktop_mode', on ? '1' : '0'); } catch (e) {}
   window.PAIGHOR_FORCE_DESKTOP = !!on;
   document.body.classList.toggle('desktop-mode', !!on);
   if (on) { document.body.classList.remove('touch'); touchUI = false; const t = document.getElementById('touch'); if (t) t.style.display = 'none'; }
-  else { const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; if (isTouch) { document.body.classList.add('touch'); touchUI = true; const t = document.getElementById('touch'); if (t) t.style.display = ''; } }
+  else { const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; if (isTouch) { document.body.classList.add('touch'); touchUI = true; const t = document.getElementById('touch'); if (t) t.style.display = ''; } else { touchUI = false; } }
 }
 window.PAIGHOR_FORCE_DESKTOP = isDesktopModeForced();
 
@@ -3201,6 +3351,13 @@ function setupTouchControls() {
 
   // vehicle / on-foot shared
   pressOnce(document.getElementById('btnSteal'), () => { if (state === 'playing') toggleVehicle(); });
+  pressOnce(document.getElementById('btnInteract'), () => {
+    if (state !== 'playing') return;
+    const ctx = getContextAction();
+    if (!ctx) { showToast('Nothing nearby', '#d7dbe2', 0.8); return; }
+    if (ctx.action === 'vehicle') toggleVehicle();
+    else doContextAction();
+  });
   pressOnce(document.getElementById('btnHorn'), () => { if (mode === 'car') honk(); });
   pressOnce(document.getElementById('btnUnstick'), () => { if (mode === 'car') { resetCarToRoad(); showToast('CAR RESET'); } });
 

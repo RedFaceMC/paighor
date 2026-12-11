@@ -165,7 +165,7 @@ function readInput() {
     throttle: clamp(throttle, -1, 1),
     steer: clamp(steer, -1, 1),
     drift: keys.has('Space') || touchDrift,
-    nitro: keys.has('ShiftLeft') || keys.has('ShiftRight') || touchNitro || touchSprint
+    nitro: ((typeof isBindDown === 'function') ? isBindDown('sprint') : (keys.has('ShiftLeft') || keys.has('ShiftRight'))) || touchNitro || touchSprint
   };
 }
 
@@ -415,7 +415,7 @@ function updateFoot(dt, inp) {
   if (mag > 0.02) {
     mx /= mag;
     mz /= mag;
-    const sprint = keys.has('ShiftLeft') || keys.has('ShiftRight') || touchSprint || touchNitro;
+    const sprint = ((typeof isBindDown === 'function') ? isBindDown('sprint') : (keys.has('ShiftLeft') || keys.has('ShiftRight'))) || touchSprint || touchNitro;
     const cover = keys.has('KeyZ') || touchCover;       // low cover / blend-into-crowd stealth
     const speed = (sprint ? 7.4 : 4.9) * (cover ? 0.42 : 1);
     foot.x += mx * speed * dt;
