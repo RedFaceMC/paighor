@@ -3203,217 +3203,218 @@ const REGIONS = {
 'use strict';
 
 /* ============================================================
-   PAIGHOR — story campaign
-   Four acts, one chapter chain per district. Each chapter has
-   one or more stages (pickup / drop-off). Stage rewards are a
-   share of the chapter reward, so every run pays.
+   PAIGHOR — story campaign (Khan solo protagonist)
+   4 acts, 20 missions, starting in Mansehra.
+   Shape kept compatible: STORY_ACTS[regionId].chapters[].stages[].
    ============================================================ */
 
 const STORY_ACTS = {
-  islamabad: {
+  mansehra: {
     act: 'ACT I',
-    title: 'PAPER CITY',
-    intro: 'A sealed envelope, a borrowed Mehran, and a capital that watches every lane.',
+    title: 'SNOW & ROOTS',
+    intro: 'Khan, a Mansehra transporter, fights to save his family chai & repair yard in the Hazara mountains.',
     chapters: [
       {
-        title: 'THE ENVELOPE',
+        title: 'HAZARA TIMBER',
         reward: 2600,
         stages: [
-          { brief: 'Collect the sealed envelope from the Blue Area drop.', at: 'plaza' },
-          { brief: 'Deliver it to the contact in F-6. Do not open it.', at: 'road' }
+          { brief: 'Load timber at the yard and hit the snowy switchback route.', at: 'plaza' },
+          { brief: 'Deliver the timber before the blizzard closes the pass.', at: 'far' }
         ]
       },
       {
-        title: 'THE MANIFEST',
+        title: 'THE LOAN SHARKS',
+        reward: 3200,
+        stages: [
+          { brief: 'Reach Khan\'s family chai & repair yard in Mansehra.', at: 'park' },
+          { brief: 'Drive off the debt collectors and secure the yard.', at: 'landmark' }
+        ]
+      },
+      {
+        title: 'SNOW DRIFT TRIAL',
         reward: 3400,
         stages: [
-          { brief: 'A clerk in F-6 copied the manifest. Collect his copy.', at: 'park' },
-          { brief: 'Hand the manifest to the runner at Faizabad.', at: 'road' },
-          { brief: 'Lose the tail and park at the G-9 safehouse.', at: 'far' }
+          { brief: 'Hit the first icy checkpoint on the mountain road.', at: 'road' },
+          { brief: 'Finish the hairpin run without wrecking the 4x4.', at: 'far' }
         ]
       },
       {
-        title: 'THE HANDOFF',
-        reward: 4400,
+        title: 'TOLLGATE DEAL',
+        reward: 4200,
         stages: [
-          { brief: 'Meet the courier in the shadow of Faisal Mosque.', at: 'landmark' },
-          { brief: 'Carry the case to the Blue Area rooftop contact.', at: 'plaza' }
-        ]
-      }
-    ]
-  },
-
-  rawalpindi: {
-    act: 'ACT II',
-    title: 'OLD BLOOD',
-    intro: 'The old city keeps its debts in ink and its favours in brick.',
-    chapters: [
-      {
-        title: 'CLOCK TOWER DROP',
-        reward: 3000,
-        stages: [
-          { brief: 'Pick up the package behind Raja Bazaar.', at: 'plaza' },
-          { brief: 'Drop it at the Clock Tower without stopping.', at: 'landmark' }
+          { brief: 'Meet Haji Sikandar at the Hazara Expressway tollgate.', at: 'plaza' },
+          { brief: 'Complete the first paid smuggling drop down-route.', at: 'road' }
         ]
       },
       {
-        title: 'BAZAAR DEBT',
-        reward: 3700,
+        title: 'DOWN THE MOUNTAIN',
+        reward: 5200,
         stages: [
-          { brief: 'Collect the debt ledger from the Saddar stall.', at: 'park' },
-          { brief: 'Deliver the ledger to the Peshawar Road runner.', at: 'road' },
-          { brief: 'Shake the tail through Satellite Town.', at: 'far' }
-        ]
-      },
-      {
-        title: 'THE COURIER',
-        reward: 4800,
-        stages: [
-          { brief: 'The courier is waiting on Gulzar Colony road.', at: 'road' },
-          { brief: 'Escort the courier case to the old city edge.', at: 'far' }
+          { brief: 'Pick up the convoy package at the ridge depot.', at: 'landmark' },
+          { brief: 'Outpace rival smugglers to the lowland highway link.', at: 'far' }
         ]
       }
     ]
   },
 
   peshawar: {
-    act: 'ACT III',
-    title: 'FRONTIER RUN',
-    intro: 'Qehwa, sandstone and a road that does not forgive a wrong turn.',
+    act: 'ACT II',
+    title: 'DUST & CHAI',
+    intro: 'Old-city turf, crew hustles, and highway hijacks in Peshawar\'s sandstone lanes.',
     chapters: [
       {
-        title: 'QEHWA HOUSE',
-        reward: 3200,
+        title: 'KARKHANO RUN',
+        reward: 3400,
         stages: [
-          { brief: 'Collect the sealed tin from the Hayatabad tea house.', at: 'plaza' },
-          { brief: 'Deliver it to the University Town contact.', at: 'park' }
+          { brief: 'Collect unmarked crates near Karkhano market.', at: 'plaza' },
+          { brief: 'Move the crates past checkpoints into Peshawar lanes.', at: 'road' }
         ]
       },
       {
-        title: 'FORT LEDGER',
-        reward: 4000,
+        title: 'FORT SHADOW',
+        reward: 3900,
         stages: [
-          { brief: 'Meet the archivist below Bala Hisar fort.', at: 'landmark' },
-          { brief: 'Move the ledger to Khyber Bazaar before dark.', at: 'road' },
-          { brief: 'Lose the Safe City drone near Gulbahar.', at: 'far' }
+          { brief: 'Reach Bala Hisar fort where Naeem is held.', at: 'landmark' },
+          { brief: 'Rescue Naeem and escape the rival transporters.', at: 'far' }
         ]
       },
       {
-        title: 'KHYBER LINE',
-        reward: 5300,
+        title: 'BAZAAR TURF WAR',
+        reward: 4500,
         stages: [
-          { brief: 'Pick up the line map at Saddar.', at: 'plaza' },
-          { brief: 'Carry it to the frontier marker on the north road.', at: 'far' }
+          { brief: 'Push into the market block and challenge rival enforcers.', at: 'plaza' },
+          { brief: 'Hold the turf point and secure the crew\'s claim.', at: 'park' }
+        ]
+      },
+      {
+        title: 'RICKSHAW & ALLEY CHASE',
+        reward: 4800,
+        stages: [
+          { brief: 'Spot the courier near Qissa Khwani and start the tail.', at: 'road' },
+          { brief: 'Intercept the courier through tight old-city streets.', at: 'far' }
+        ]
+      },
+      {
+        title: 'M-1 CONVOY',
+        reward: 6000,
+        stages: [
+          { brief: 'Reach the M-1 link and locate the armored supply truck.', at: 'road' },
+          { brief: 'Hijack the truck and deliver it to the safe yard.', at: 'plaza' }
         ]
       }
     ]
   },
 
-  mansehra: {
-    act: 'ACT IV',
-    title: 'THE MOUNTAIN ROAD',
-    intro: 'Thin air, snow on the ridge, and one last run over the pass.',
+  islamabad: {
+    act: 'ACT III',
+    title: 'CAPITAL DEALS',
+    intro: 'Rain-soaked nights, Safe City surveillance, and a vault heist in the capital.',
     chapters: [
       {
-        title: 'COLD SUPPLY',
-        reward: 3600,
+        title: 'G-6 DROP',
+        reward: 4200,
         stages: [
-          { brief: 'Load the medical crates at Supply Bazaar.', at: 'plaza' },
-          { brief: 'Deliver them to the valley clinic.', at: 'park' }
+          { brief: 'Pick up encrypted ledgers in Sector G-6.', at: 'park' },
+          { brief: 'Deliver them quietly while avoiding Safe City patrols.', at: 'plaza' }
         ]
       },
       {
-        title: 'BALAKOT ROAD',
-        reward: 4500,
+        title: 'ZERO-STAR SLIP',
+        reward: 4600,
         stages: [
-          { brief: 'Recover the radio set on Balakot Road.', at: 'road' },
-          { brief: 'Bring it to the Karakoram Highway checkpoint.', at: 'landmark' },
-          { brief: 'Outrun the patrol to the river bridge.', at: 'far' }
+          { brief: 'Infiltrate the relay yard at night (stay low heat).', at: 'far' },
+          { brief: 'Plant Sara\'s tracker and slip out unseen.', at: 'road' }
         ]
       },
       {
-        title: 'THE PASS',
+        title: 'MARGALLA FOG',
+        reward: 5000,
+        stages: [
+          { brief: 'Climb toward the Margalla fog route.', at: 'landmark' },
+          { brief: 'Ambush the corrupt contractor\'s SUV convoy.', at: 'far' }
+        ]
+      },
+      {
+        title: 'SAFE CITY JAMMER',
+        reward: 5600,
+        stages: [
+          { brief: 'Sabotage the first Safe City relay node.', at: 'plaza' },
+          { brief: 'Hit the second relay before lockdown.', at: 'road' }
+        ]
+      },
+      {
+        title: 'BLACKOUT',
+        reward: 8000,
+        stages: [
+          { brief: 'Choose your approach: reach the vault entry point.', at: 'landmark' },
+          { brief: 'Crack the vault and escape the rain-slicked avenues.', at: 'far' }
+        ]
+      }
+    ]
+  },
+
+  rawalpindi: {
+    act: 'ACT IV',
+    title: 'BAZAAR HEAT & RECKONING',
+    intro: 'Betrayal on GT Road, Rawalpindi heat, and Khan\'s final return to Mansehra.',
+    chapters: [
+      {
+        title: 'RAJA BAZAAR AMBUSH',
+        reward: 5500,
+        stages: [
+          { brief: 'Reach Raja Bazaar after Babar\'s sellout.', at: 'plaza' },
+          { brief: 'Fight through the ambush and break out of the lanes.', at: 'far' }
+        ]
+      },
+      {
+        title: 'PINDI BLOCK TAKEOVER',
+        reward: 6000,
+        stages: [
+          { brief: 'Clear rival checkpoints around Rawalpindi.', at: 'road' },
+          { brief: 'Secure the block to reopen the escape route.', at: 'landmark' }
+        ]
+      },
+      {
+        title: 'DIVIDED LOYALTIES',
         reward: 6500,
         stages: [
-          { brief: 'Take the final case from Mansehra city.', at: 'road' },
-          { brief: 'Climb to the pass marker. Do not look back.', at: 'far' }
+          { brief: 'Reach the crossroads: Sara\'s custody or Sikandar\'s stash.', at: 'park' },
+          { brief: 'Make your choice and live with the Izzat cost.', at: 'far' }
+        ]
+      },
+      {
+        title: 'THE BETRAYAL ON GT ROAD',
+        reward: 7500,
+        stages: [
+          { brief: 'Intercept Babar\'s crew on GT Road.', at: 'road' },
+          { brief: 'Survive the high-heat chase and force the showdown.', at: 'far' }
+        ]
+      },
+      {
+        title: 'PAIGHOR (THE RECKONING)',
+        reward: 12000,
+        stages: [
+          { brief: 'Return to snowy Mansehra for the final climb.', at: 'landmark' },
+          { brief: 'Face the final standoff. Khan\'s Izzat decides the ending.', at: 'far' }
         ]
       }
     ]
   }
 };
 
-/* live story state (saved to localStorage by main.js) */
-let storyProgress = { islamabad: 0, rawalpindi: 0, peshawar: 0, mansehra: 0 };
-let storyStage = 0;
-let storyDone = false;
-let storyMode = true;
+const STORY_REGION_ORDER = ['mansehra', 'peshawar', 'islamabad', 'rawalpindi'];
 
-function storyAct(id) {
-  return STORY_ACTS[id] || null;
+function getStoryAct(regionId) {
+  return STORY_ACTS[regionId] || STORY_ACTS.mansehra;
 }
 
-function storyChapter(id) {
-  const act = storyAct(id);
-  if (!act) return null;
-  return act.chapters[storyProgress[id]] || null;
+function getStoryMission(regionId, chapterIndex) {
+  const act = getStoryAct(regionId);
+  return act.chapters[Math.max(0, Math.min(chapterIndex, act.chapters.length - 1))] || null;
 }
 
-function storyAllDone() {
-  return REGION_ORDER.every((id) => {
-    const act = storyAct(id);
-    return !act || storyProgress[id] >= act.chapters.length;
-  });
-}
 
-function storyCompleted() {
-  let n = 0;
-  for (const id of REGION_ORDER) {
-    const act = storyAct(id);
-    if (!act) continue;
-    n += Math.min(storyProgress[id], act.chapters.length);
-  }
-  return n;
-}
-
-function storyTotal() {
-  let n = 0;
-  for (const id of REGION_ORDER) {
-    const act = storyAct(id);
-    if (act) n += act.chapters.length;
-  }
-  return n;
-}
-
-/* where should this stage's marker go? */
-function storyTargetPoint(at) {
-  const pickBlock = (type) => {
-    for (let tries = 0; tries < 220; tries++) {
-      const i = randInt(0, GRID - 1);
-      const j = randInt(0, GRID - 1);
-      if (blockTypes[i][j] !== type) continue;
-      return {
-        x: i * CELL + ROAD + BLOCK / 2 - HALF + rand(-BLOCK * 0.22, BLOCK * 0.22),
-        z: j * CELL + ROAD + BLOCK / 2 - HALF + rand(-BLOCK * 0.22, BLOCK * 0.22)
-      };
-    }
-    return null;
-  };
-
-  if (at === 'landmark') {
-    return { x: -80 + rand(-16, 16), z: -320 + rand(-16, 16) };
-  }
-  if (at === 'plaza') return pickBlock('plaza');
-  if (at === 'park') return pickBlock('park');
-  if (at === 'far') return randomRoadPoint(300);
-  return randomRoadPoint(150);
-}
-
-function storyWeatherWord() {
-  if (region.weather === 'rain') return 'RAIN';
-  if (region.weather === 'snow') return 'SNOW';
-  return 'CLEAR';
-}
+function storyAct(regionId) { return getStoryAct(regionId); }
 
 </script>
 <script>
@@ -7480,6 +7481,9 @@ let pendingTravel = null;
 let menuIndex = 0;   // main menu selection
 let npcShoutT = 0;
 let gameMode = 'story'; // 'story' | 'free'
+let izzat = 0; // -100..100
+let turf = { mansehra: 0, peshawar: 0, islamabad: 0, rawalpindi: 0 };
+let gfxQuality = 'medium';
 
 const DEFAULT_KEYBINDS = {
   forward:'KeyW', backward:'KeyS', left:'KeyA', right:'KeyD',
@@ -7565,7 +7569,10 @@ function saveGame() {
       storyDone,
       storyStage,
       muted,
-      gameMode
+      gameMode,
+      izzat,
+      turf,
+      gfxQuality: (typeof gfxQuality !== 'undefined' ? gfxQuality : 'medium')
     });
     // keep the previous good save as a fallback if the next write is interrupted
     const prev = localStorage.getItem(SAVE_KEY);
@@ -7583,13 +7590,17 @@ function applySave(d) {
   if (d.storyProgress && typeof d.storyProgress === 'object') {
     for (const id of REGION_ORDER) {
       const n = Number(d.storyProgress[id]);
-      if (Number.isFinite(n)) storyProgress[id] = Math.max(0, Math.min(3, Math.floor(n)));
+      const maxC = (REGIONS[id] && STORY_ACTS[id] && STORY_ACTS[id].chapters) ? STORY_ACTS[id].chapters.length : 5;
+      if (Number.isFinite(n)) storyProgress[id] = Math.max(0, Math.min(maxC, Math.floor(n)));
     }
   }
   storyDone = !!d.storyDone;
   storyStage = Number.isFinite(d.storyStage) ? Math.max(0, Math.floor(d.storyStage)) : 0;
   if (typeof d.muted === 'boolean') muted = d.muted;
   if (d.gameMode === 'free' || d.gameMode === 'story') gameMode = d.gameMode;
+  if (Number.isFinite(d.izzat)) izzat = Math.max(-100, Math.min(100, d.izzat));
+  if (d.turf && typeof d.turf === 'object') { for (const id of REGION_ORDER) { if (Number.isFinite(d.turf[id])) turf[id] = Math.max(0, Math.min(100, d.turf[id])); } }
+  if (d.gfxQuality === 'low' || d.gfxQuality === 'medium' || d.gfxQuality === 'high') { gfxQuality = d.gfxQuality; }
   if (storyDone) storyMode = false;
   return true;
 }
@@ -7960,6 +7971,9 @@ function resetStoryProgress() {
   missionCount = 0;
   wanted = 0;
   wantedT = 0;
+  izzat = 0;
+  turf = { mansehra: 0, peshawar: 0, islamabad: 0, rawalpindi: 0 };
+  try { currentRegionId = 'mansehra'; region = REGIONS.mansehra; } catch (e) {}
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem(SAVE_KEY);
@@ -7977,6 +7991,7 @@ const SETTINGS_KEY = 'paighor_settings';
 const DEFAULT_SETTINGS = {
   activeTab: 'graphics',
   quality: 'Balanced',
+  gfxQuality: 'medium',
   resolution: '1920x1080',
   fullscreen: false,
   shadows: false,
@@ -9949,6 +9964,7 @@ function pauseStatsHTML() {
       '<div class="pause-stat"><b>Rs ' + Math.floor(cash).toLocaleString('en-US') + '</b><span>CASH</span></div>' +
       '<div class="pause-stat"><b>' + missionCount + '</b><span>RUNS</span></div>' +
       '<div class="pause-stat"><b>' + Math.ceil(wanted) + '</b><span>HEAT</span></div>' +
+      '<div class="pause-stat"><b>' + (typeof izzat!=='undefined'?izzat:0) + '</b><span>IZZAT</span></div>' +
       '<div class="pause-stat"><b>' + storyCompleted() + '/' + storyTotal() + '</b><span>STORY</span></div>' +
     '</div>'
   );
@@ -10306,9 +10322,13 @@ function startGame() {
 
 function startStoryGame() {
   storyMode = !storyDone;
+  // For a fresh/new story run, begin in Mansehra (Khan's home).
+  if (!storyDone && missionCount === 0 && storyCompleted() === 0) {
+    try { currentRegionId = 'mansehra'; region = REGIONS.mansehra; if (typeof buildWorld==='function') buildWorld('mansehra'); } catch (e) {}
+  }
   spawnMission();
   startGame();
-  if (!storyDone) showToast('FOLLOW THE GOLD MARKER  -  ' + objectiveInfo().title, '#ffd27a', 3.2);
+  if (!storyDone) showToast('KHAN: FOLLOW THE GOLD MARKER  -  ' + objectiveInfo().title, '#ffd27a', 3.2);
   else showToast('FREE ROAM  -  ENDLESS CONTRACTS', '#ffd27a');
 }
 
@@ -10344,7 +10364,7 @@ function showEnding() {
       <p class="pause-eyebrow">EPILOGUE · PAIGHOR</p>
       <h1 class="logo" style="font-size:clamp(30px,8vw,54px)">THE ROAD ENDS</h1>
       <p class="tag">${region.name} · ${region.urdu}</p>
-      <p class="copy title-copy">Four acts. Twelve chapters. The capital, the old city, the frontier
+      <p class="copy title-copy">Four acts. Twenty missions. Mansehra, Peshawar, Islamabad, Rawalpindi
         and the mountain pass  -  all of it behind you now. The city keeps moving; the contracts never stop.</p>
       <div class="pause-stats">
         <div class="pause-stat"><b>${missionCount}</b><span>RUNS</span></div>

@@ -25,6 +25,9 @@ let pendingTravel = null;
 let menuIndex = 0;   // main menu selection
 let npcShoutT = 0;
 let gameMode = 'story'; // 'story' | 'free'
+let izzat = 0; // -100..100
+let turf = { mansehra: 0, peshawar: 0, islamabad: 0, rawalpindi: 0 };
+let gfxQuality = 'medium';
 
 const DEFAULT_KEYBINDS = {
   forward:'KeyW', backward:'KeyS', left:'KeyA', right:'KeyD',
@@ -110,7 +113,10 @@ function saveGame() {
       storyDone,
       storyStage,
       muted,
-      gameMode
+      gameMode,
+      izzat,
+      turf,
+      gfxQuality: (typeof gfxQuality !== 'undefined' ? gfxQuality : 'medium')
     });
     // keep the previous good save as a fallback if the next write is interrupted
     const prev = localStorage.getItem(SAVE_KEY);
@@ -128,13 +134,17 @@ function applySave(d) {
   if (d.storyProgress && typeof d.storyProgress === 'object') {
     for (const id of REGION_ORDER) {
       const n = Number(d.storyProgress[id]);
-      if (Number.isFinite(n)) storyProgress[id] = Math.max(0, Math.min(3, Math.floor(n)));
+      const maxC = (REGIONS[id] && STORY_ACTS[id] && STORY_ACTS[id].chapters) ? STORY_ACTS[id].chapters.length : 5;
+      if (Number.isFinite(n)) storyProgress[id] = Math.max(0, Math.min(maxC, Math.floor(n)));
     }
   }
   storyDone = !!d.storyDone;
   storyStage = Number.isFinite(d.storyStage) ? Math.max(0, Math.floor(d.storyStage)) : 0;
   if (typeof d.muted === 'boolean') muted = d.muted;
   if (d.gameMode === 'free' || d.gameMode === 'story') gameMode = d.gameMode;
+  if (Number.isFinite(d.izzat)) izzat = Math.max(-100, Math.min(100, d.izzat));
+  if (d.turf && typeof d.turf === 'object') { for (const id of REGION_ORDER) { if (Number.isFinite(d.turf[id])) turf[id] = Math.max(0, Math.min(100, d.turf[id])); } }
+  if (d.gfxQuality === 'low' || d.gfxQuality === 'medium' || d.gfxQuality === 'high') { gfxQuality = d.gfxQuality; }
   if (storyDone) storyMode = false;
   return true;
 }
@@ -505,6 +515,9 @@ function resetStoryProgress() {
   missionCount = 0;
   wanted = 0;
   wantedT = 0;
+  izzat = 0;
+  turf = { mansehra: 0, peshawar: 0, islamabad: 0, rawalpindi: 0 };
+  try { currentRegionId = 'mansehra'; region = REGIONS.mansehra; } catch (e) {}
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem(SAVE_KEY);
@@ -522,6 +535,7 @@ const SETTINGS_KEY = 'paighor_settings';
 const DEFAULT_SETTINGS = {
   activeTab: 'graphics',
   quality: 'Balanced',
+  gfxQuality: 'medium',
   resolution: '1920x1080',
   fullscreen: false,
   shadows: false,
@@ -2494,6 +2508,7 @@ function pauseStatsHTML() {
       '<div class="pause-stat"><b>Rs ' + Math.floor(cash).toLocaleString('en-US') + '</b><span>CASH</span></div>' +
       '<div class="pause-stat"><b>' + missionCount + '</b><span>RUNS</span></div>' +
       '<div class="pause-stat"><b>' + Math.ceil(wanted) + '</b><span>HEAT</span></div>' +
+      '<div class="pause-stat"><b>' + (typeof izzat!=='undefined'?izzat:0) + '</b><span>IZZAT</span></div>' +
       '<div class="pause-stat"><b>' + storyCompleted() + '/' + storyTotal() + '</b><span>STORY</span></div>' +
     '</div>'
   );
@@ -2851,9 +2866,13 @@ function startGame() {
 
 function startStoryGame() {
   storyMode = !storyDone;
+  // For a fresh/new story run, begin in Mansehra (Khan's home).
+  if (!storyDone && missionCount === 0 && storyCompleted() === 0) {
+    try { currentRegionId = 'mansehra'; region = REGIONS.mansehra; if (typeof buildWorld==='function') buildWorld('mansehra'); } catch (e) {}
+  }
   spawnMission();
   startGame();
-  if (!storyDone) showToast('FOLLOW THE GOLD MARKER  -  ' + objectiveInfo().title, '#ffd27a', 3.2);
+  if (!storyDone) showToast('KHAN: FOLLOW THE GOLD MARKER  -  ' + objectiveInfo().title, '#ffd27a', 3.2);
   else showToast('FREE ROAM  -  ENDLESS CONTRACTS', '#ffd27a');
 }
 
@@ -2889,7 +2908,7 @@ function showEnding() {
       <p class="pause-eyebrow">EPILOGUE · PAIGHOR</p>
       <h1 class="logo" style="font-size:clamp(30px,8vw,54px)">THE ROAD ENDS</h1>
       <p class="tag">${region.name} · ${region.urdu}</p>
-      <p class="copy title-copy">Four acts. Twelve chapters. The capital, the old city, the frontier
+      <p class="copy title-copy">Four acts. Twenty missions. Mansehra, Peshawar, Islamabad, Rawalpindi
         and the mountain pass  -  all of it behind you now. The city keeps moving; the contracts never stop.</p>
       <div class="pause-stats">
         <div class="pause-stat"><b>${missionCount}</b><span>RUNS</span></div>
