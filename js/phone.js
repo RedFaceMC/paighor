@@ -46,10 +46,12 @@ function phoneRender() {
     const regions = (typeof REGION_ORDER !== 'undefined' && REGION_ORDER.length)
       ? REGION_ORDER
       : ['islamabad', 'rawalpindi', 'peshawar', 'mansehra'];
-    body = '<div class="phone-list">' + regions.map((id) => {
-      const name = (typeof REGIONS !== 'undefined' && REGIONS[id]) ? (REGIONS[id].name || id) : id;
+    body = '<div class="pause-section" style="margin:0 0 8px">FAST TRAVEL // DISTRICTS</div><div class="phone-list">' + regions.map((id) => {
+      const r = (typeof REGIONS !== 'undefined' && REGIONS[id]) ? REGIONS[id] : {name:id, urdu:'', tag:''};
+      const name = r.name || id;
+      const detail = (r.urdu ? r.urdu + ' · ' : '') + (r.tag || 'District');
       return '<button type="button" class="phone-item phone-btn" data-act="phoneRide" data-id="' + id + '">' +
-        '<b>Ride to ' + name + '</b><span>ride-hailing</span><em>Tap to travel</em></button>';
+        '<b>' + name.toUpperCase() + '</b><span>' + detail + '</span><em>FAST TRAVEL [T]</em></button>';
     }).join('') + '</div>';
   } else if (tab === 'wallet') {
     const cashNow = (typeof cash === 'number') ? cash : 0;

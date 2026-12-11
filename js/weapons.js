@@ -531,28 +531,31 @@ function socialAct(action) {
 function renderWeaponWheel(opts) {
   opts = opts || {};
   const sel = weaponState.selected;
-  const items = [];
-  for (const id of ownedWeapons()) {
-    const w = weapon(id);
-    if (!w) continue;
+  const ids = ownedWeapons();
+  const n = Math.max(ids.length, 1);
+  const cx = 170, cy = 170, r = 128;
+  const items = ids.map((id, i) => {
+    const w = weapon(id); if (!w) return '';
     const ammo = weaponAmmo(id);
     const ammoText = w.kind === 'melee' ? '∞' :
       w.kind === 'throwable' ? String(ammo.loaded || 0) :
       (ammo.loaded + ' / ' + ammo.reserve);
-    const cond = Math.round(conditionOf(id));
-    const jammed = weaponState.jammed[id] ? ' · JAMMED' : '';
-    const carry = carrySlot(id);
     const on = id === sel ? ' on' : '';
-    items.push(
-      '<button type="button" class="wpn' + on + '" data-act="wpnSelect" data-id="' + id + '">' +
-      '<b>' + w.name + '</b>' +
-      '<span>' + w.kind + ' · ' + carry + '</span>' +
-      '<em>' + ammoText + '</em>' +
-      '<i>cond ' + cond + jammed + '</i>' +
-      '</button>'
-    );
-  }
-  return '<div class="wpn-wheel">' + items.join('') + '</div>';
+    const a = (-Math.PI/2) + (i * (Math.PI*2/n));
+    const x = Math.round(cx + Math.cos(a) * r - 62);
+    const y = Math.round(cy + Math.sin(a) * r - 34);
+    return '<button type="button" class="wpn radial' + on + '" data-act="wpnSelect" data-id="' + id + '" style="left:'+x+'px;top:'+y+'px">' +
+      '<b>' + w.name + '</b><em>' + ammoText + '</em><span>' + w.kind + '</span></button>';
+  }).join('');
+  const cw = weapon(sel);
+  const ca = cw ? weaponAmmo(sel) : {loaded:0,reserve:0};
+  const cammo = cw ? (cw.kind==='melee'?'∞':(cw.kind==='throwable'?String(ca.loaded||0):(ca.loaded+' / '+ca.reserve))) : '--';
+  return '<div class="wpn-wheel radial-wheel">' +
+    '<div class="wpn-ring">' + items +
+      '<div class="wpn-center"><div class="wpn-center-name">'+(cw?cw.name:'NO WEAPON')+'</div><div class="wpn-center-ammo">'+cammo+'</div><div class="wpn-center-sub">'+(cw?(cw.kind.toUpperCase()+' • '+(cw.caliber||'')):'')+'</div></div>' +
+    '</div>' +
+    '<div class="wpn-hint">[Q / CLICK] HIGHLIGHT WEAPON • [RELEASE Q] EQUIP • [R] RELOAD</div>' +
+  '</div>';
 }
 
 function renderSocialWheel() {

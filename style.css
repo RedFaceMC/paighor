@@ -2022,3 +2022,24 @@ body.touch #compassMeta{ top:54px; font-size:10px; }
 .phone-iframe{ width:100%; height:180px; border:0; border-radius:8px; background:#fff; margin-top:8px; }
 .phone-bottom{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px; }
 .phone-hint{ font-size:10px; color:#9aa8ba; }
+
+/* Radial weapon wheel */
+.wpn-wheel.radial-wheel{ width:380px; margin:0 auto; text-align:center; }
+.wpn-ring{ position:relative; width:340px; height:340px; margin:0 auto; border-radius:50%; background:radial-gradient(circle at center, rgba(20,28,36,0.92) 0 28%, rgba(12,16,22,0.72) 29% 58%, rgba(12,16,22,0.35) 59% 100%); border:1px solid rgba(255,255,255,0.10); box-shadow:0 20px 60px rgba(0,0,0,.45); }
+.wpn.radial{ position:absolute; width:124px; min-height:68px; padding:8px; border-radius:10px; background:rgba(18,24,32,0.88); border:1px solid rgba(255,255,255,0.10); color:#eef4fb; text-align:left; }
+.wpn.radial b{ display:block; font-size:11px; letter-spacing:.04em; }
+.wpn.radial em{ display:block; font-size:13px; color:#f7fbff; font-variant-numeric:tabular-nums; margin-top:4px; }
+.wpn.radial span{ display:block; font-size:9px; color:#aebacc; text-transform:uppercase; margin-top:2px; }
+.wpn.radial.on{ border-color:#10B981; box-shadow:0 0 0 2px rgba(16,185,129,0.25), 0 0 24px rgba(16,185,129,0.18); background:rgba(16,185,129,0.12); }
+.wpn-center{ position:absolute; left:50%; top:50%; width:150px; height:150px; margin:-75px 0 0 -75px; border-radius:50%; background:rgba(10,14,20,0.92); border:1px solid rgba(255,255,255,0.12); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:12px; }
+.wpn-center-name{ font-size:18px; font-weight:900; color:#fff; letter-spacing:.04em; }
+.wpn-center-ammo{ font-size:24px; font-weight:900; color:#f7fbff; font-variant-numeric:tabular-nums; margin-top:4px; }
+.wpn-center-sub{ font-size:9px; color:#f3c46b; letter-spacing:.12em; margin-top:6px; text-align:center; }
+.wpn-hint{ margin-top:12px; font-size:11px; color:#cfd8e3; background:rgba(0,0,0,0.35); display:inline-block; padding:8px 12px; border-radius:8px; }
+@media (max-width: 700px){ .wpn-ring{ transform:scale(0.72); transform-origin:top center; margin-bottom:-70px; } }
+
+/* Menu selected accent */
+.menu-item{ position:relative; }
+.menu-item.active, .menu-item:hover{ color:#fff; }
+.menu-item.active::before{ content:''; position:absolute; left:-12px; top:10%; bottom:10%; width:4px; background:#F59E0B; border-radius:2px; box-shadow:0 0 12px rgba(245,158,11,.5); }
+.menu-item.active .menu-label{ color:#F8D27A; text-shadow:0 0 18px rgba(245,158,11,.18); }
