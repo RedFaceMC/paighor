@@ -18,10 +18,21 @@
 <div id="hud">
   <div id="playerCard" class="hud-card">
     <div id="brand">PAIGHOR <span>پیغور</span></div>
+    <div id="wantedState"></div>
     <div id="cash">Rs 12,500</div>
     <div id="stars"></div>
-    <div id="hpBar"><div id="hpFill"></div></div>
+    <div id="hpBar" aria-label="Health"><div id="hpFill"></div><span id="hpText">350 / 350</span></div>
+    <div id="stamBar" aria-label="Stamina"><div id="stamFill"></div><span id="stamText">350 / 350</span></div>
+    <div id="armorBar" aria-label="Armor"><div id="armorFill"></div></div>
+    <div id="hpStamina" class="status-icons" aria-label="Status icons">
+      <i title="Health"></i><i title="Stamina"></i><i title="Food"></i><i title="Weapon"></i>
+    </div>
     <div id="regionTag">ISLAMABAD · اسلام آباد</div>
+  </div>
+  <div id="questBox" class="hud-card quest-box">
+    <b id="questTitle">LUCK OF THE HUNT</b>
+    <span id="questGoal">Find the Lost Truck in Margalla</span>
+    <em id="questProgress">0 / 1</em>
   </div>
 
   <div id="mission" class="hud-card">
@@ -32,17 +43,64 @@
   </div>
 
   <canvas id="compass" width="560" height="48"></canvas>
+  <div id="compassMeta"><span id="compassQuest" class="icon-off">◆</span><span id="compassEnemy" class="icon-off">✕</span></div>
+  <div id="stealthState"><i id="stealthEye">EYE</i><span id="stealthLabel">UNDETECTED</span></div>
 
   <div id="mapCluster">
-    <canvas id="minimap" width="184" height="184"></canvas>
+    <canvas id="minimap" width="120" height="120"></canvas>
     <div id="clock"></div>
+    <div id="radioBox">SUZUKI MEHRAN · DOLPHIN FM</div>
   </div>
   <button type="button" id="fsBtn" class="hud-btn" aria-label="Fullscreen">FULL</button>
+
+  <div id="cashCluster" class="hud-card">
+    <div id="cashExtra">+ Rs 0</div>
+    <div id="xpBlock">
+      <div id="xpBar"><div id="xpFill"></div></div>
+      <span id="xpText">0 / 15000 · LEVEL 1</span>
+    </div>
+    <div id="timeLocation"></div>
+  </div>
+
+  <div id="weaponWheelHint"><b>&lt;</b><i>WEAPON</i><span>Q</span></div>
+  <div id="worldMarker"><i>◆</i><span id="worldMarkerDist">0m</span><b id="worldMarkerName">MISSION</b></div>
+
+  <div id="pickupToast"><i>+</i><span id="pickupText">+24% Health added to the Medicine Pouch</span></div>
+  <div id="moneyToast"><span id="moneyToastText">+Rs 500</span></div>
+
+  <div id="itemPouch">
+    <button type="button" class="item-slot" id="itemPrev" aria-label="Previous item">&lt;</button>
+    <div class="item-slots">
+      <div class="item-slot on" id="itemSlot0"><b>HEAL</b><span>1</span></div>
+      <div class="item-slot" id="itemSlot1"><b>TRAP</b><span>2</span></div>
+      <div class="item-slot" id="itemSlot2"><b>POTION</b><span>3</span></div>
+    </div>
+    <button type="button" class="item-slot" id="itemNext" aria-label="Next item">&gt;</button>
+    <span class="item-hint">SWITCH</span>
+  </div>
+
+  <div id="weaponBox" class="hud-card">
+    <div id="weaponIcon">W</div>
+    <div id="weaponName">Danda</div>
+    <div id="weaponAmmo">∞</div>
+    <div id="elementIcons"><i>FIRE</i><i>ICE</i><i>SHOCK</i></div>
+    <div class="weapon-box-actions">
+      <button type="button" id="btnSafeCode">SAFE CODE?</button>
+      <button type="button" id="btnStaffMember">STAFF MEMBER</button>
+    </div>
+  </div>
 
   <div id="vehicleTag">SUZUKI MEHRAN</div>
   <div id="speedo">
     <div class="dial"><span id="speed">0</span><small>KM/H</small></div>
     <em id="gear">D</em>
+  </div>
+  <div id="vehControls">
+    <button type="button" id="hDrift" class="hud-btn">DRIFT</button>
+    <button type="button" id="hNitro" class="hud-btn">NITRO</button>
+    <button type="button" id="hMap" class="hud-btn">MAP</button>
+    <button type="button" id="hExit" class="hud-btn">EXIT</button>
+    <button type="button" id="hPhone" class="hud-btn">PHONE</button>
   </div>
   <div id="prompt"></div>
   <div id="hint">WASD drive · SHIFT nitro · SPACE drift · E steal car · M map · T travel · H horn</div>
@@ -61,10 +119,43 @@
 <div id="touch">
   <div id="stick"><div id="knob"></div></div>
   <div id="pads">
-    <button class="pad mini" id="btnMap">MAP</button>
-    <button class="pad" id="btnDrift">DRIFT</button>
-    <button class="pad" id="btnNitro">NITRO</button>
-    <button class="pad mini" id="btnExit">EXIT</button>
+    <button class="pad mini" id="btnMap" aria-label="Map">MAP</button>
+    <button class="pad" id="btnDrift" aria-label="Drift">DRIFT</button>
+    <button class="pad" id="btnNitro" aria-label="Nitro / sprint">NITRO</button>
+    <button class="pad mini" id="btnExit" aria-label="Enter or exit vehicle">EXIT</button>
+  </div>
+
+  <div id="padsExtra" aria-label="Mobile controls">
+    <div class="pads-row pads-actions">
+      <button class="pad" id="btnAttack" aria-label="Attack / shoot / melee">FIRE</button>
+      <button class="pad" id="btnWeapon" aria-label="Weapon wheel">WEAPON</button>
+      <button class="pad mini" id="btnReload" aria-label="Reload">RELOAD</button>
+      <button class="pad mini" id="btnSocial" aria-label="Social interactions">SOCIAL</button>
+    </div>
+    <div class="pads-row pads-actions">
+      <button class="pad mini" id="btnPhone" aria-label="Phone">PHONE</button>
+      <button class="pad mini" id="btnCover" aria-label="Cover / blend in crowd">COVER</button>
+      <button class="pad mini" id="btnSprint" aria-label="Sprint / nitro">SPRINT</button>
+      <button class="pad mini" id="btnPause" aria-label="Pause">PAUSE</button>
+    </div>
+    <div class="pads-row pads-actions">
+      <button class="pad mini" id="btnTravel" aria-label="Travel">TRAVEL</button>
+      <button class="pad mini" id="btnSteal" aria-label="Steal / enter nearest">STEAL</button>
+      <button class="pad mini" id="btnHorn" aria-label="Horn">HORN</button>
+      <button class="pad mini" id="btnUnstick" aria-label="Unstick car">RESET</button>
+    </div>
+    <div class="pads-row pads-actions" id="padsVehicle">
+      <button class="pad mini" id="btnDuck" aria-label="Duck under dashboard">DUCK</button>
+      <button class="pad mini" id="btnRadio" aria-label="Radio station">RADIO</button>
+      <button class="pad mini" id="btnDriveLeft" aria-label="Drive-by left window">L-FIRE</button>
+      <button class="pad mini" id="btnDriveRight" aria-label="Drive-by right window">R-FIRE</button>
+    </div>
+    <div class="pads-row pads-actions">
+      <button class="pad mini" id="btnGas" aria-label="Accelerate">GAS</button>
+      <button class="pad mini" id="btnBrake" aria-label="Brake / reverse">BRAKE</button>
+      <button class="pad mini" id="btnTrunk" aria-label="Store in trunk">TRUNK</button>
+      <button class="pad mini" id="btnLoadShed" aria-label="Load-shedding darkness">POWER</button>
+    </div>
   </div>
 </div>
 
@@ -86,6 +177,8 @@
       </div>
       <div class="map-actions">
         <button class="map-btn" data-act="maptravel">TRAVEL</button>
+        <button class="map-btn" data-act="mapzoomin">+Z</button>
+        <button class="map-btn" data-act="mapzoomout">−Z</button>
         <button class="map-btn ghost" data-act="mapclose">CLOSE</button>
       </div>
     </div>
@@ -99,13 +192,10 @@
     </div>
 
     <div class="map-legend">
-      <span><i style="background:#ffc23d"></i>MISSION</span>
-      <span><i style="background:#ffffff"></i>YOU</span>
-      <span><i style="background:#ff4b3d"></i>POLICE</span>
-      <span><i style="background:#7fe0a0"></i>PARK</span>
-      <span><i style="background:#4c8fd6"></i>WATER</span>
-      <span><i style="background:#6fa8dc"></i>TRAFFIC</span>
-      <span><i style="background:#c9a23c"></i>LANDMARK</span>
+      <span><i style="background:#ff4b3d"></i>QUEST</span>
+      <span><i style="background:#ffd27a"></i>SHOP</span>
+      <span><i style="background:#9fe8b0"></i>GARAGE</span>
+      <span><i style="background:#4c8fd6"></i>POLICE</span>
     </div>
   </div>
 </div>

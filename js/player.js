@@ -9,6 +9,11 @@ let touchSteer = 0;
 let touchThrottle = 0;
 let touchDrift = false;
 let touchNitro = false;
+let touchAttack = false;        // mobile FIRE hold
+let touchGas = false;           // mobile GAS hold
+let touchBrake = false;         // mobile BRAKE hold
+let touchSprint = false;        // mobile SPRINT hold
+let touchCover = false;         // mobile COVER hold
 
 let mode = 'car';               // 'car' | 'foot'
 let playerCar = null;
@@ -153,12 +158,14 @@ function readInput() {
 
   throttle += touchThrottle;
   steer += touchSteer;
+  if (touchGas) throttle += 1;
+  if (touchBrake) throttle -= 1;
 
   return {
     throttle: clamp(throttle, -1, 1),
     steer: clamp(steer, -1, 1),
     drift: keys.has('Space') || touchDrift,
-    nitro: keys.has('ShiftLeft') || keys.has('ShiftRight') || touchNitro
+    nitro: keys.has('ShiftLeft') || keys.has('ShiftRight') || touchNitro || touchSprint
   };
 }
 
@@ -408,8 +415,8 @@ function updateFoot(dt, inp) {
   if (mag > 0.02) {
     mx /= mag;
     mz /= mag;
-    const sprint = keys.has('ShiftLeft') || keys.has('ShiftRight');
-    const cover = keys.has('KeyZ');       // low cover / blend-into-crowd stealth
+    const sprint = keys.has('ShiftLeft') || keys.has('ShiftRight') || touchSprint || touchNitro;
+    const cover = keys.has('KeyZ') || touchCover;       // low cover / blend-into-crowd stealth
     const speed = (sprint ? 7.4 : 4.9) * (cover ? 0.42 : 1);
     foot.x += mx * speed * dt;
     foot.z += mz * speed * dt;

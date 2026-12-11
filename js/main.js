@@ -1,7 +1,7 @@
 'use strict';
 
 /* ============================================================
-   PAIGHOR — game loop, districts, city life, police, missions
+   PAIGHOR  -  game loop, districts, city life, police, missions
    ============================================================ */
 
 let state = 'menu';            // menu | playing | paused | travel | dead
@@ -22,6 +22,27 @@ let touchUI = false;
 let storyShownFor = '';
 let storyEndingShown = false;
 let pendingTravel = null;
+
+/* extended HUD state */
+let playerStamina = 350;
+const staminaMax = 350;
+let playerXp = 0;
+let playerLevel = 1;
+let xpMax = 15000;
+let itemSlot = 1;
+let pickupToastT = 0;
+let customWaypoint = null;      // user-set map waypoint {x,z,label}
+let mapZoom = 1;                // full-map zoom
+let playtime = 0;               // seconds this run
+let playerArmor = 100;          // armor (white thin bar)
+let moneyToastT = 0;            // money +/- toast timer
+let moneyToastText = '';
+let moneyToastColor = '#9df2ad';
+let sessionMoneyEarned = 0;
+let lastCash = cash;
+let armorMax = 100;
+const ITEM_COUNTS = { HEAL: 2, TRAP: 1, POTION: 1 };
+const HUD_ITEMS = ['HEAL', 'TRAP', 'POTION'];
 let wpnWheelOpen = false;
 let socialWheelOpen = false;
 let phoneOpen = false;
@@ -202,6 +223,7 @@ setupKeyboard();
 setupMapUI();
 setupOverlay();
 loadGame();
+applySettings();
 setWeather(region.weather);
 syncRegionHUD();
 spawnMission();
@@ -301,6 +323,8 @@ function updateMission() {
   if (d >= 7) return;
 
   missionCount++;
+  gainXp(50);
+  showPickupToast('+24% Health added to the Medicine Pouch');
   pc.health = Math.min(pc.maxHealth, pc.health + pc.maxHealth * 0.16);
 
   if (storyMode && !storyDone) {
@@ -402,6 +426,204 @@ function resetStoryProgress() {
       localStorage.removeItem(SAVE_BAK);
     }
   } catch (e) { /* ignore */ }
+}
+
+
+/* ============================================================
+   COMPLETE SETTINGS MENU  -  graphics/display/audio/control/bazaar/online/accessibility
+   ============================================================ */
+const SETTINGS_KEY = 'paighor_settings';
+
+const DEFAULT_SETTINGS = {
+  activeTab: 'graphics',
+  quality: 'Balanced',
+  resolution: '1920x1080',
+  fullscreen: false,
+  shadows: false,
+  antiAliasing: 'Off',
+  brightness: 50,
+  sensitivity: 50,
+  mainVolume: 100,
+  musicVolume: 100,
+  sfxVolume: 100,
+  menuVolume: 100,
+  voiceVolume: 100,
+  controllerVibration: 'Disabled',
+  bazaarAmbience: true,
+  cloudSave: false,
+  reduceMotion: false,
+  highContrast: false,
+  subtitles: true
+};
+
+let gameSettings = Object.assign({}, DEFAULT_SETTINGS, loadSettingsRaw());
+
+function loadSettingsRaw() {
+  try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch (e) { return {}; }
+}
+function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(gameSettings)); } catch (e) { /* private */ }
+  applySettings();
+}
+function applySettings() {
+  try {
+    if (typeof renderer !== 'undefined' && renderer) {
+      renderer.toneMappingExposure = 0.65 + (Number(gameSettings.brightness) || 50) / 50 * 0.53;
+      renderer.shadowMap.enabled = !!gameSettings.shadows;
+      const cap = gameSettings.quality === 'Ultra' ? 1.75 : gameSettings.quality === 'High' ? 1.5 : gameSettings.quality === 'Low' ? 1 : 1.25;
+      if (renderer.setPixelRatio) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
+    }
+    muted = (Number(gameSettings.mainVolume) || 0) === 0;
+    document.documentElement.classList.toggle('high-contrast', !!gameSettings.highContrast);
+    document.documentElement.classList.toggle('reduce-motion', !!gameSettings.reduceMotion);
+  } catch (e) { /* renderer may not be ready */ }
+}
+
+function setSettingDesc(text) {
+  const d = document.getElementById('settingDesc');
+  if (d) d.innerHTML = text || '';
+}
+
+function renderSettingsOverlay() {
+  overlay.classList.remove('hidden');
+  const tab = gameSettings.activeTab || 'graphics';
+  const tabs = [
+    ['graphics', 'GRAPHICS'], ['display', 'DISPLAY'], ['audio', 'AUDIO'], ['control', 'CONTROL'],
+    ['bazaar', 'BAZAAR'], ['online', 'ONLINE'], ['accessibility', 'ACCESSIBILITY']
+  ];
+
+  function slider(key, label, desc, min, max, step) {
+    const val = Number(gameSettings[key]) || 0;
+    return '<label class="set-row" data-desc="<b>' + label + '</b><span>' + desc + '</span>">' +
+      '<span>' + label + '</span><input type="range" min="' + min + '" max="' + max + '" step="' + (step || 1) + '" value="' + val + '" data-setting-key="' + key + '"><b>' + val + '</b></label>';
+  }
+  function toggle(key, label, desc) {
+    const on = !!gameSettings[key];
+    return '<label class="set-row" data-desc="<b>' + label + '</b><span>' + desc + '</span>">' +
+      '<span>' + label + '</span><button type="button" class="set-toggle' + (on ? ' on' : '') + '" data-toggle-key="' + key + '"><i></i></button></label>';
+  }
+  function dropdown(key, label, desc, options) {
+    const cur = gameSettings[key];
+    return '<label class="set-row" data-desc="<b>' + label + '</b><span>' + desc + '</span>">' +
+      '<span>' + label + '</span><select data-setting-key="' + key + '">' +
+      options.map((o) => '<option value="' + o + '"' + (o === cur ? ' selected' : '') + '>' + o + '</option>').join('') +
+      '</select></label>';
+  }
+
+  let content = '';
+  if (tab === 'graphics') {
+    content =
+      dropdown('quality', 'Quality', 'Overall graphics quality preset.', ['Low', 'Balanced', 'High', 'Ultra']) +
+      slider('brightness', 'Brightness', 'Adjusts display brightness / tone exposure.', 0, 100) +
+      slider('sensitivity', 'Sensitivity', 'Controls camera and steering sensitivity.', 1, 100) +
+      toggle('shadows', 'Shadows', 'Enable shadows when supported.') +
+      dropdown('antiAliasing', 'Anti-Aliasing', 'Edge smoothing mode.', ['Off', 'FXAA', 'MSAA']);
+  } else if (tab === 'display') {
+    content =
+      dropdown('resolution', 'Resolution', 'Target display resolution.', ['1280x720', '1920x1080', '2560x1440', '3840x2160']) +
+      toggle('fullscreen', 'Fullscreen', 'Run the game in fullscreen.') +
+      slider('brightness', 'Brightness', 'Screen brightness.', 0, 100);
+  } else if (tab === 'audio') {
+    content =
+      slider('mainVolume', 'Main Volume', 'Controls the overall sound level of the system.', 0, 100) +
+      slider('musicVolume', 'Music Volume', 'Music, radio, regional folk, fusion and ambient music.', 0, 100) +
+      slider('sfxVolume', 'SFX Volume', 'Weapons, engine, traffic, UI and impacts.', 0, 100) +
+      slider('menuVolume', 'Menu Volume', 'Menu navigation and interface sounds.', 0, 100) +
+      slider('voiceVolume', 'Voice Volume', 'Dialogue, contacts, NPC lines and alerts.', 0, 100) +
+      dropdown('controllerVibration', 'Controller Vibration', 'Gamepad haptic feedback.', ['Disabled', 'Enabled', 'Auto']);
+  } else if (tab === 'control') {
+    content =
+      slider('sensitivity', 'Sensitivity', 'Steering and camera sensitivity.', 1, 100) +
+      toggle('controllerVibrationOn', 'Controller Vibration', 'Vibration shortcut.') +
+      '<div class="set-note">Keyboard: WASD / Arrows · F fire · Q weapon · I social · C phone · M map · P pause. Touch pads shown on phones. Scan for controller uses Gamepad API.</div>';
+  } else if (tab === 'bazaar') {
+    content =
+      toggle('bazaarAmbience', 'Bazaar Ambience', 'Crowd, khokha, chai-stall and market atmosphere.') +
+      slider('menuVolume', 'Bazaar Music', 'Volume for music in bazaars.', 0, 100) +
+      '<div class="set-note">Pakistani cultural flavour: khokhas, haggling, shalwar kameez, Bedford trucks, Dhaba nashta, Margalla views.</div>';
+  } else if (tab === 'online') {
+    content =
+      toggle('cloudSave', 'Cloud Save', 'Optional online sync. Browser saves are always kept in localStorage.') +
+      '<div class="set-note">Local save key: paighor_save_v2 (+ backup paighor_save_v2_bak). No account required.</div>';
+  } else if (tab === 'accessibility') {
+    content =
+      toggle('reduceMotion', 'Reduce Motion', 'Reduce camera shake and motion.') +
+      toggle('highContrast', 'High Contrast', 'Improve HUD contrast.') +
+      toggle('subtitles', 'Subtitles', 'Show subtitles / dialogue text.') +
+      slider('sensitivity', 'Sensitivity', 'Input sensitivity.', 1, 100);
+  }
+
+  overlay.innerHTML =
+    '<div class="settings-shell">' +
+      '<div class="settings-bg"></div>' +
+      '<header class="settings-top"><b>PAIGHOR SETTINGS</b><span>Ver 1.0.0</span></header>' +
+      '<nav class="settings-tabs">' + tabs.map(([id, label]) =>
+        '<button type="button" class="settings-tab' + (id === tab ? ' active' : '') + '" data-settings-tab="' + id + '">' + label + '</button>'
+      ).join('') + '</nav>' +
+      '<main class="settings-main">' +
+        '<section class="settings-left">' + tabs.map(([id, label]) =>
+          '<button type="button" class="' + (id === tab ? 'active' : '') + '" data-settings-tab="' + id + '">' + label + '</button>'
+        ).join('') + '</section>' +
+        '<section class="settings-panel">' +
+          '<h2>' + (tabs.find((t) => t[0] === tab) || tabs[0])[1] + '</h2>' +
+          '<div class="settings-fields">' + content + '</div>' +
+          '<div class="settings-bottom">' +
+            '<button type="button" data-settings-act="back">Back</button>' +
+            '<button type="button" data-settings-act="default">Default Settings</button>' +
+            '<button type="button" data-settings-act="scan">Scan For Controller</button>' +
+            '<button type="button" class="primary" data-settings-act="apply">APPLY</button>' +
+            '<button type="button" data-settings-act="reset">RESET TO DEFAULT</button>' +
+          '</div>' +
+        '</section>' +
+        '<aside class="setting-desc" id="settingDesc"><b>Main Volume</b><span>Controls the overall sound level of the system.</span></aside>' +
+      '</main>' +
+    '</div>';
+
+  // tabs
+  overlay.querySelectorAll('[data-settings-tab]').forEach((b) => {
+    b.addEventListener('click', () => { gameSettings.activeTab = b.dataset.settingsTab; saveSettings(); renderSettingsOverlay(); });
+  });
+  // sliders + dropdowns
+  overlay.querySelectorAll('[data-setting-key]').forEach((el) => {
+    const key = el.dataset.settingKey;
+    const sync = () => {
+      const val = el.type === 'range' ? Number(el.value) : el.value;
+      gameSettings[key] = val;
+      const out = el.parentElement && el.parentElement.querySelector('b');
+      // find output b (label first b already exists; don't overwrite label)  -  update trailing output only
+      if (el.type === 'range') { const nums = el.parentElement.querySelectorAll('b'); if (nums.length) nums[nums.length-1].textContent = val; }
+      saveSettings();
+    };
+    el.addEventListener('input', sync);
+    el.addEventListener('change', sync);
+    el.addEventListener('mouseover', () => setSettingDesc(el.parentElement.getAttribute('data-desc') || ''));
+    el.addEventListener('focus', () => setSettingDesc(el.parentElement.getAttribute('data-desc') || ''));
+  });
+  // toggles
+  overlay.querySelectorAll('[data-toggle-key]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const key = b.dataset.toggleKey;
+      gameSettings[key] = !gameSettings[key];
+      saveSettings(); renderSettingsOverlay();
+    });
+    b.addEventListener('mouseover', () => setSettingDesc(b.parentElement.getAttribute('data-desc') || ''));
+  });
+  // bottom
+  overlay.querySelectorAll('[data-settings-act]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const act = b.dataset.settingsAct;
+      if (act === 'back') { showMenu(); return; }
+      if (act === 'default' || act === 'reset') { gameSettings = Object.assign({}, DEFAULT_SETTINGS); saveSettings(); renderSettingsOverlay(); return; }
+      if (act === 'apply') { saveSettings(); setSettingDesc('<b>Applied</b><span>Settings saved.</span>'); return; }
+      if (act === 'scan') {
+        let pads = [];
+        try { pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : []; } catch (e) { /* ignore */ }
+        setSettingDesc('<b>Scan For Controller</b><span>' + (pads.length ? 'Connected: ' + pads.map((p) => p.id).join(', ') : 'No controller detected. Connect a gamepad and press any button.') + '</span>');
+        return;
+      }
+    });
+  });
+  setSettingDesc('<b>Main Volume</b><span>Controls the overall sound level of the system.</span>');
 }
 
 /* ============================================================
@@ -705,7 +927,7 @@ function updateTraffic(dt) {
 }
 
 /* ============================================================
-   pedestrians — sidewalk walking, road crossing, panic, legs
+   pedestrians  -  sidewalk walking, road crossing, panic, legs
    ============================================================ */
 
 function dailyRoutine() {
@@ -875,7 +1097,7 @@ function updatePeds(dt) {
           pc.vz *= 0.82;
           beep(60, 0.18, 0.12, 'sawtooth');
           emitSmoke(p.x, 0.5, p.z, 4, 0x9a2f26, 1.1);
-          showToast('CIVILIAN DOWN — SAFE CITY ALERT', '#ff7b63');
+          showToast('CIVILIAN DOWN  -  SAFE CITY ALERT', '#ff7b63');
         }
       }
 
@@ -1041,7 +1263,142 @@ function drawCompass() {
   cctx.fillText(String(Math.round(deg)).padStart(3, '0') + '°', W / 2, H - 22);
 }
 
+function renderHudExtras(dt) {
+  // stamina
+  const sprinting = keys.has('ShiftLeft') || keys.has('ShiftRight') || touchNitro || touchSprint;
+  const moving = foot.moving || Math.abs(pc.speed || 0) > 4;
+  playerStamina = clamp(playerStamina + ((sprinting && moving ? -22 : 14) * dt), 0, staminaMax);
+
+  const stamFill = document.getElementById('stamFill');
+  const stamText = document.getElementById('stamText');
+  if (stamFill) stamFill.style.width = (playerStamina / staminaMax * 100) + '%';
+  if (stamText) stamText.textContent = Math.round(playerStamina) + ' / ' + staminaMax;
+
+  // armor (white thin bar)
+  const armorFill = document.getElementById('armorFill');
+  if (armorFill) armorFill.style.width = (clamp(playerArmor, 0, armorMax) / armorMax * 100) + '%';
+
+  const hpText = document.getElementById('hpText');
+  if (hpText) hpText.textContent = Math.round(pc.health) + ' / ' + Math.round(pc.maxHealth);
+
+  // XP + level
+  const xpFill = document.getElementById('xpFill');
+  const xpText = document.getElementById('xpText');
+  if (xpFill) xpFill.style.width = clamp(playerXp / xpMax, 0, 1) * 100 + '%';
+  if (xpText) xpText.textContent = Math.floor(playerXp) + ' / ' + xpMax + ' · LEVEL ' + playerLevel;
+
+  // cash + session extra
+  const cashExtra = document.getElementById('cashExtra');
+  if (cashExtra) cashExtra.textContent = '+ Rs ' + Math.max(0, Math.floor(cash - 12500)).toLocaleString('en-US');
+
+  const timeLocation = document.getElementById('timeLocation');
+  if (timeLocation) {
+    const hh = Math.floor(hours) % 24, mm = Math.floor((hours % 1) * 60);
+    const wWord = region.weather === 'rain' ? 'RAIN' : region.weather === 'snow' ? 'SNOW' : 'CLEAR';
+    timeLocation.textContent =
+      String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0') + ' · ' + region.name + ' · ' + wWord;
+  }
+
+  // quest box
+  try {
+    const info = objectiveInfo();
+    const questTitle = document.getElementById('questTitle');
+    const questGoal = document.getElementById('questGoal');
+    const questProgress = document.getElementById('questProgress');
+    if (questTitle) questTitle.textContent = info.title || 'MISSION';
+    if (questGoal) questGoal.textContent = info.brief || 'Reach the marker.';
+    if (questProgress) questProgress.textContent = (info.stage || '0 / 1') + ' · ' + Math.round(Math.hypot(missionMarker.x - playerPosition().x, missionMarker.z - playerPosition().z)) + 'm';
+  } catch (e) { /* ignore */ }
+
+  // compass meta: quest diamond + enemy X
+  const cq = document.getElementById('compassQuest');
+  const ce = document.getElementById('compassEnemy');
+  if (cq) cq.classList.toggle('icon-off', !(storyMode && !storyDone));
+  if (ce) ce.classList.toggle('icon-off', !(wanted > 0.08 || policeCars.length > 0));
+
+  // radio box
+  const rb = document.getElementById('radioBox');
+  if (rb) rb.textContent = (mode === 'car' && vehicleSpec ? vehicleSpec.name : 'ON FOOT') + ' · ' + (RADIO_STATIONS[radioStation] ? RADIO_STATIONS[radioStation].name : 'RADIO');
+
+  // wanted clear timer
+  const ws = document.getElementById('wantedState');
+  if (ws) ws.textContent = wanted > 0.08 ? 'LOSE THE COPS: ' + Math.max(0, Math.ceil(wantedT)) + 's' : '';
+
+  // world marker
+  const wmDist = document.getElementById('worldMarkerDist');
+  const wmName = document.getElementById('worldMarkerName');
+  if (wmDist) wmDist.textContent = Math.round(Math.hypot(missionMarker.x - playerPosition().x, missionMarker.z - playerPosition().z)) + 'm';
+  if (wmName) wmName.textContent = (storyMode && !storyDone ? (objectiveInfo().title || 'MISSION') : 'CONTRACT');
+
+  // stealth / detection
+  const stealthState = document.getElementById('stealthState');
+  const stealthLabel = document.getElementById('stealthLabel');
+  const stealthEye = document.getElementById('stealthEye');
+  const detected = wanted > 0.08;
+  const hidden = (keys.has('KeyZ') || touchCover) && !detected;
+  if (stealthState) { stealthState.classList.toggle('detected', detected); stealthState.classList.toggle('hidden', hidden); }
+  if (stealthLabel) stealthLabel.textContent = detected ? 'DETECTED' : hidden ? 'BLENDED' : 'UNDETECTED';
+  if (stealthEye) stealthEye.textContent = detected ? 'SEEN' : hidden ? 'LOW' : 'EYE';
+
+  // weapon wheel hint + weapon box
+  let selId = null, selW = null, ammoText = '∞';
+  try {
+    if (typeof weaponState !== 'undefined' && weaponState) {
+      selId = weaponState.selected;
+      selW = (typeof WEAPONS !== 'undefined' && WEAPONS[selId]) ? WEAPONS[selId] : null;
+      if (selW) {
+        if (selW.kind === 'throwable') ammoText = String(selW.count || 0);
+        else if (selW.kind === 'melee') ammoText = '∞';
+        else ammoText = (selW.loaded || 0) + ' / ' + (selW.reserve || 0);
+      }
+    }
+  } catch (e) { /* ignore */ }
+  const weaponName = document.getElementById('weaponName');
+  const weaponAmmo = document.getElementById('weaponAmmo');
+  const weaponIcon = document.getElementById('weaponIcon');
+  if (weaponName) weaponName.textContent = selW ? selW.name : 'Danda';
+  if (weaponAmmo) weaponAmmo.textContent = ammoText;
+  if (weaponIcon) weaponIcon.textContent = selW ? (selW.kind === 'melee' ? 'M' : selW.kind === 'throwable' ? 'T' : 'W') : 'M';
+
+  // item pouch
+  for (let i = 0; i < 3; i++) {
+    const el = document.getElementById('itemSlot' + i);
+    if (!el) continue;
+    el.classList.toggle('on', i === itemSlot);
+    const b = el.querySelector('b'); if (b) b.textContent = HUD_ITEMS[i];
+  }
+
+  // pickup toast
+  if (pickupToastT > 0) { pickupToastT -= dt; if (pickupToastT <= 0) { const pt=document.getElementById('pickupToast'); if (pt) pt.classList.remove('show'); } }
+
+  // HUD visibility + wanted-only stars
+  if (hud) { hud.classList.toggle('gameplay', state === 'playing'); hud.classList.toggle('wanted', wanted > 0.08); }
+}
+
+function showMoneyToast(text, color) {
+  const mt = document.getElementById('moneyToast');
+  const t = document.getElementById('moneyToastText');
+  if (t) t.textContent = text || '+Rs 500';
+  if (mt) { mt.classList.add('show'); mt.style.color = color || '#9df2ad'; }
+  moneyToastT = 2.6;
+}
+
+function showPickupToast(text) {
+  const pt = document.getElementById('pickupToast');
+  const ptxt = document.getElementById('pickupText');
+  if (ptxt) ptxt.textContent = text || '+24% Health added to the Medicine Pouch';
+  if (pt) pt.classList.add('show');
+  pickupToastT = 2.8;
+}
+
+function gainXp(amount) {
+  playerXp = Math.max(0, playerXp + amount);
+  while (playerXp >= xpMax) { playerXp -= xpMax; playerLevel++; xpMax = Math.round(xpMax * 1.08); }
+}
+function renderHp() {}
+
 function updateHUD(dt) {
+  renderHudExtras(dt);
   // adaptive HUD: fade calm indicators; reveal on combat/sprint/driving
   let inp = {};
   try { inp = readInput(); } catch (e) { /* ignore */ }
@@ -1072,11 +1429,7 @@ function updateHUD(dt) {
 
   const hp = clamp(pc.health / pc.maxHealth, 0, 1);
   hpFill.style.width = (hp * 100) + '%';
-  hpFill.style.background = hp > 0.5
-    ? 'linear-gradient(90deg,#4fd462,#a8e85e)'
-    : hp > 0.25
-      ? 'linear-gradient(90deg,#e0b13e,#ffd66b)'
-      : 'linear-gradient(90deg,#e0432f,#ff7b63)';
+  hpFill.style.background = 'linear-gradient(90deg,#e02d24,#ff5b4d)';
 
   const kmh = Math.round(Math.abs(pc.speed) * 3.6);
   elSpeed.textContent = mode === 'car' ? kmh : 0;
@@ -1108,6 +1461,30 @@ function updateHUD(dt) {
     drawMinimap();
   }
 }
+
+const DISTRICT_ZONES = [
+  { name: 'BLUE AREA', x: -120, z: -150 },
+  { name: 'E-7', x: -270, z: -60 },
+  { name: 'F-5', x: -150, z: -260 },
+  { name: 'F-6', x: -270, z: -190 },
+  { name: 'F-7', x: -330, z: -60 },
+  { name: 'F-8', x: -60, z: -330 },
+  { name: 'F-9 PARK', x: 60, z: -60 },
+  { name: 'F-10', x: 200, z: -190 },
+  { name: 'F-11', x: 330, z: -60 },
+  { name: 'G-5', x: -150, z: 60 },
+  { name: 'G-6', x: -60, z: 60 },
+  { name: 'G-7', x: -330, z: 60 },
+  { name: 'G-8', x: -60, z: 150 },
+  { name: 'G-9', x: 230, z: 230 },
+  { name: 'G-10', x: 350, z: 200 },
+  { name: 'G-11', x: 330, z: 330 },
+  { name: 'I-8', x: -350, z: -250 },
+  { name: 'I-10', x: -200, z: -350 },
+  { name: 'I-11', x: -300, z: -100 },
+  { name: 'RED ZONE', x: 100, z: 330 },
+  { name: 'DIPLOMATIC ENCLAVE', x: 330, z: -330 }
+];
 
 const AREA_LABELS = {
   islamabad: [
@@ -1220,7 +1597,7 @@ function drawMinimap() {
   mctx.arc(s / 2, s / 2, s / 2 - 12, 0, TAU);
   mctx.clip();
 
-  mctx.fillStyle = '#0a0f15';
+  mctx.fillStyle = 'rgba(10, 15, 21, 0.7)';
   mctx.fillRect(0, 0, s, s);
   drawMapBlocks(mctx, k, false);
 
@@ -1245,17 +1622,38 @@ function drawMinimap() {
     mctx.fill();
   }
 
-  // mission beacon
+  // mission beacon (red diamond)
   const mx = (missionMarker.x + HALF) * k;
   const mz = (missionMarker.z + HALF) * k;
-  mctx.fillStyle = '#ffc23d';
-  mctx.beginPath(); mctx.arc(mx, mz, 4.2, 0, TAU); mctx.fill();
-  mctx.strokeStyle = 'rgba(255,194,61,0.55)';
+  mctx.fillStyle = '#ff4b3d';
+  mctx.beginPath();
+  mctx.moveTo(mx, mz - 5);
+  mctx.lineTo(mx + 5, mz);
+  mctx.lineTo(mx, mz + 5);
+  mctx.lineTo(mx - 5, mz);
+  mctx.closePath();
+  mctx.fill();
+  mctx.strokeStyle = 'rgba(255,75,61,0.55)';
   mctx.lineWidth = 1.5;
   mctx.beginPath(); mctx.arc(mx, mz, 7 + Math.sin(elapsed * 3) * 1.5, 0, TAU); mctx.stroke();
 
-  // police
-  mctx.fillStyle = '#ff4b3d';
+  // custom waypoint dashed line
+  if (customWaypoint) {
+    const wx = (customWaypoint.x + HALF) * k;
+    const wz = (customWaypoint.z + HALF) * k;
+    mctx.save();
+    mctx.strokeStyle = 'rgba(255,210,122,0.8)';
+    mctx.lineWidth = 1.5;
+    mctx.setLineDash([4, 4]);
+    mctx.beginPath();
+    mctx.moveTo((pp.x + HALF) * k, (pp.z + HALF) * k);
+    mctx.lineTo(wx, wz);
+    mctx.stroke();
+    mctx.restore();
+  }
+
+  // police (blue normally, red while wanted)
+  mctx.fillStyle = wanted > 0.08 ? '#ff4b3d' : '#4c8fd6';
   for (const c of policeCars) {
     mctx.beginPath();
     mctx.arc((c.x + HALF) * k, (c.z + HALF) * k, 2.8, 0, TAU);
@@ -1306,6 +1704,15 @@ function drawMinimap() {
     mctx.strokeStyle = 'rgba(255, 75, 61, 0.9)';
     mctx.beginPath();
     mctx.arc(s / 2, s / 2, s / 2 - 12, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(wanted / 5, 0, 1));
+    mctx.stroke();
+  }
+
+  // wanted border flash
+  if (wanted > 0.05) {
+    mctx.strokeStyle = 'rgba(255,60,50,' + (0.35 + 0.35 * Math.sin(elapsed * 5)) + ')';
+    mctx.lineWidth = 2;
+    mctx.beginPath();
+    mctx.arc(s / 2, s / 2, s / 2 - 1.5, 0, TAU);
     mctx.stroke();
   }
 
@@ -1427,7 +1834,7 @@ function toggleBigMap() {
 function drawMapTo(ctx, cv) {
   if (!ctx || !cv) return;
   const s = cv.width;
-  const k = s / CITY;
+  const k = (s / CITY) * (mapZoom > 0 ? mapZoom : 1);
   const pp = playerPosition();
   const heading = mode === 'car' ? pc.heading : foot.heading;
 
@@ -1447,9 +1854,9 @@ function drawMapTo(ctx, cv) {
 
   drawMapBlocks(ctx, k, true);
 
-  // route line player -> mission
-  const mpx = (missionMarker.x + HALF) * k;
-  const mpz = (missionMarker.z + HALF) * k;
+  // route line player -> waypoint (or mission)
+  const mpx = ((customWaypoint ? customWaypoint.x : missionMarker.x) + HALF) * k;
+  const mpz = ((customWaypoint ? customWaypoint.z : missionMarker.z) + HALF) * k;
   const px = (pp.x + HALF) * k;
   const pz = (pp.z + HALF) * k;
   ctx.save();
@@ -1508,15 +1915,18 @@ function drawMapTo(ctx, cv) {
   ctx.fillStyle = 'rgba(255,210,122,0.9)';
   ctx.fillText(region.landmarkName.toUpperCase(), lm.x, lm.y + 19);
 
-  // mission
-  ctx.fillStyle = '#ffc23d';
-  ctx.beginPath(); ctx.arc(mpx, mpz, 7, 0, TAU); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,194,61,0.6)';
+  // mission (red diamond)
+  ctx.fillStyle = '#ff4b3d';
+  ctx.beginPath();
+  ctx.moveTo(mpx, mpz - 6);
+  ctx.lineTo(mpx + 6, mpz);
+  ctx.lineTo(mpx, mpz + 6);
+  ctx.lineTo(mpx - 6, mpz);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,75,61,0.6)';
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(mpx, mpz, 13 + Math.sin(elapsed * 3) * 2.5, 0, TAU); ctx.stroke();
-  ctx.fillStyle = '#0a0f15';
-  ctx.font = '900 10px system-ui, sans-serif';
-  ctx.fillText('!', mpx, mpz + 0.5);
 
   // distance pill under marker
   const dist = Math.round(Math.hypot(missionMarker.x - pp.x, missionMarker.z - pp.z));
@@ -1665,7 +2075,15 @@ function updateVisuals(dt) {
    ============================================================ */
 
 function updateGame(dt) {
+  playtime += dt;
+  if (moneyToastT > 0) { moneyToastT -= dt; if (moneyToastT <= 0) { const mt=document.getElementById('moneyToast'); if (mt) mt.classList.remove('show'); } }
+  if (cash !== lastCash) {
+    const diff = cash - lastCash;
+    lastCash = cash;
+    showMoneyToast((diff > 0 ? '+Rs ' : '-Rs ') + Math.abs(diff).toLocaleString('en-US'), diff > 0 ? '#9df2ad' : '#ff8a7a');
+  }
   if (typeof tickWeapons === 'function') tickWeapons(dt);
+  if (typeof touchAttack !== 'undefined' && touchAttack && typeof attackWeapon === 'function' && !bigMapOpen) attackWeapon();
   updatePlayer(dt);
   updateTraffic(dt);
   updatePeds(dt);
@@ -1757,7 +2175,9 @@ function pauseTabsHTML(active) {
     ['map', 'CITY MAP'],
     ['missions', 'STORY'],
     ['controls', 'CONTROLS'],
-    ['settings', 'SETTINGS']
+    ['settings', 'SETTINGS'],
+    ['inventory', 'INVENTORY'],
+    ['quit', 'QUIT TO MENU']
   ];
   return tabs.map(([id, label]) =>
     '<button class="pause-tab' + (id === active ? ' active' : '') + '" data-tab="' + id + '">' + label + '</button>'
@@ -1825,6 +2245,44 @@ function pauseMapHTML() {
       '<button class="btn ghost" data-act="travelmenu">TRAVEL</button>' +
       '<button class="btn ghost" data-tab="missions">STORY</button>' +
     '</div>'
+  );
+}
+
+function pauseInventoryHTML() {
+  return (
+    '<div class="pause-eyebrow">INVENTORY · ' + region.name + '</div>' +
+    '<h2 class="pause-title">INVENTORY</h2>' +
+    '<p class="pause-copy">Carrying: Heal, Trap, Potion</p>' +
+    '<div class="pause-rows">' +
+      '<div class="pause-row">' +
+        '<b>HEAL</b> <span>x' + (typeof ITEM_COUNTS !== 'undefined' && ITEM_COUNTS.HEAL ? ITEM_COUNTS.HEAL : 2) + '</span>' +
+      '</div>' +
+      '<div class="pause-row">' +
+        '<b>TRAP</b> <span>x' + (typeof ITEM_COUNTS !== 'undefined' && ITEM_COUNTS.TRAP ? ITEM_COUNTS.TRAP : 1) + '</span>' +
+      '</div>' +
+      '<div class="pause-row">' +
+        '<b>POTION</b> <span>x' + (typeof ITEM_COUNTS !== 'undefined' && ITEM_COUNTS.POTION ? ITEM_COUNTS.POTION : 1) + '</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="pause-actions" style="margin-top:12px">' +
+      '<button class="btn ghost" data-act="resume">BACK</button>' +
+    '</div>'
+  );
+}
+
+function pauseQuitHTML() {
+  return (
+    '<div class="pause-eyebrow">QUIT · ' + region.name + '</div>' +
+    '<h2 class="pause-title">QUIT THE RUN</h2>' +
+    '<p class="pause-copy">Are you sure you want to quit to the main menu? Your progress will be saved.</p>' +
+    '<div class="pause-rows">' +
+      '<div class="pause-row">' +
+        '<button class="btn" data-act="resume">CANCEL</button>' +
+      '</div>' +
+      '<div class="pause-row">' +
+        '<button class="btn ghost" data-act="title">QUIT TO MENU</button>' +
+      '</div>' +
+    '</div>' +
   );
 }
 
@@ -1912,6 +2370,8 @@ function switchPauseTab(tab) {
   else if (tab === 'missions') body.innerHTML = pauseMissionsHTML();
   else if (tab === 'controls') body.innerHTML = pauseControlsHTML();
   else if (tab === 'settings') body.innerHTML = pauseSettingsHTML();
+  else if (tab === 'inventory') body.innerHTML = pauseInventoryHTML();
+  else if (tab === 'quit') body.innerHTML = pauseQuitHTML();
   else body.innerHTML = pauseOverviewHTML();
 
   if (tab === 'map') {
@@ -1943,42 +2403,81 @@ function renderPauseMenu(tab) {
    overlays / state changes
    ============================================================ */
 
-function showMenu() {
+/* ============================================================
+   MAIN MENU  -  cinematic title + saved-game flow
+   ============================================================ */
+let menuIndex = 0;
+const MENU_ITEMS = ['CONTINUE', 'NEW GAME', 'LOAD GAME', 'OPTIONS', 'CREDITS'];
+
+function hasSavedGame() {
+  try {
+    return !!(localStorage.getItem(SAVE_KEY) || localStorage.getItem(SAVE_BAK));
+  } catch (e) { return false; }
+}
+
+function renderMainMenu() {
   state = 'menu';
   overlay.classList.remove('hidden');
   const done = storyCompleted();
   const total = storyTotal();
-  const started = done > 0 || storyDone;
-  overlay.innerHTML = `
-    <div class="panel wide">
-      <h1 class="logo">PAIGHOR<span>پیغور</span></h1>
-      <p class="tag">Four districts · One long road · Story campaign</p>
-      <p class="copy title-copy">Islamabad to the mountain pass. Run the chapters, steal what you
-        need, read the traffic and keep the Safe City off your back.</p>
-      <div class="title-meta">
-        <span>STORY <b>${done} / ${total}</b></span>
-        <span>CASH <b>Rs ${Math.floor(cash).toLocaleString('en-US')}</b></span>
-        <span>RUNS <b>${missionCount}</b></span>
-        <span>HEAT <b>${Math.ceil(wanted)}</b></span>
-      </div>
-      <div class="keys">
-        <b>WASD / Arrows</b><span>Drive &amp; steer</span>
-        <b>SHIFT</b><span>Nitro &middot; sprint on foot</span>
-        <b>SPACE</b><span>Handbrake drift</span>
-        <b>E</b><span>Get out / steal the nearest car</span>
-        <b>M</b><span>City atlas</span>
-        <b>T</b><span>Travel between districts</span>
-        <b>H</b><span>Horn</span>
-        <b>R</b><span>Unstick the car</span>
-        <b>V</b><span>Mute audio</span>
-        <b>P / ESC</b><span>Pause</span>
-      </div>
-      <div class="title-actions">
-        <button class="btn" data-act="play">${started && !storyDone ? 'CONTINUE STORY' : 'PLAY STORY'}</button>
-        <button class="btn ghost" data-act="freeroamstart">FREE ROAM</button>
-      </div>
-      <p class="small">Touch controls appear automatically on phones. Progress saves after every stage.</p>
-    </div>`;
+  const started = hasSavedGame() || done > 0 || storyDone || cash !== 12500;
+  const items = MENU_ITEMS.map((label, i) => {
+    const active = i === menuIndex ? ' active' : '';
+    const hint = label === 'CONTINUE' && started ? '<span class="menu-sub">Continue The Game From Last Saved Game</span>' : '';
+    return '<button type="button" class="menu-item' + active + '" data-menu-index="' + i + '">' +
+      '<span class="menu-num">' + String(i + 1).padStart(2, '0') + '</span>' +
+      '<span class="menu-label">' + label + '</span>' + hint + '</button>';
+  }).join('');
+
+  overlay.innerHTML =
+    '<div class="title-shell">' +
+      '<div class="title-bg"></div><div class="title-fog"></div><div class="title-window"></div>' +
+      '<span class="version">Ver 1.0.0</span>' +
+      '<h1 class="logo">PAIGHOR</h1>' +
+      '<p class="tag">Four districts · One long road · Open-world Pakistani action-adventure</p>' +
+      '<nav class="menu-list" aria-label="Main menu">' + items + '</nav>' +
+      '<div class="menu-foot">' +
+        '<span>' + (started ? 'Continue The Game From Last Saved Game' : 'Start a new PAIGHOR journey') + '</span>' +
+        '<span><b>[Enter]</b> Select <b>[Esc]</b> Quit</span>' +
+      '</div>' +
+    '</div>';
+
+  overlay.querySelectorAll('[data-menu-index]').forEach((b) => {
+    b.addEventListener('click', () => { menuIndex = Number(b.dataset.menuIndex) || 0; menuSelect(); });
+    b.addEventListener('mouseover', () => { menuIndex = Number(b.dataset.menuIndex) || 0; renderMainMenu(); });
+  });
+}
+
+function showMenu() { renderMainMenu(); }
+
+function menuSelect() {
+  const choice = MENU_ITEMS[menuIndex] || 'CONTINUE';
+  initAudio();
+  if (choice === 'CONTINUE') { loadGame(); startStoryGame(); }
+  else if (choice === 'NEW GAME') { resetStoryProgress(); startStoryGame(); }
+  else if (choice === 'LOAD GAME') { loadGame(); startStoryGame(); }
+  else if (choice === 'OPTIONS') { renderSettingsOverlay(); }
+  else if (choice === 'CREDITS') { showCredits(); }
+  else if (choice === 'QUIT') { try { window.close(); } catch (err) { /* app blocks */ } }
+}
+
+function showCredits() {
+  overlay.classList.remove('hidden');
+  overlay.innerHTML =
+    '<div class="title-shell credits">' +
+      '<span class="version">Ver 1.0.0</span><h1 class="logo">PAIGHOR</h1>' +
+      '<p class="tag">Four districts · 4-act story · Pakistani open world</p>' +
+      '<div class="menu-list credits-list">' +
+        '<div class="menu-item static"><span class="menu-label">Game</span><span>PAIGHOR (پیغور)</span></div>' +
+        '<div class="menu-item static"><span class="menu-label">Setting</span><span>Islamabad · Rawalpindi · Peshawar · Mansehra</span></div>' +
+        '<div class="menu-item static"><span class="menu-label">Engine</span><span>Three.js r160 · procedural world · local saves</span></div>' +
+        '<div class="menu-item static"><span class="menu-label">Skills</span><span>268 registered agent skills informed polish</span></div>' +
+        '<div class="menu-item static"><span class="menu-label">Thanks</span><span>Pakistani roads, bazaars, tea stalls, mountains</span></div>' +
+      '</div>' +
+      '<div class="menu-foot"><span>Thank you for playing.</span><button type="button" class="btn ghost" data-credits-back>Back</button></div>' +
+    '</div>';
+  const back = overlay.querySelector('[data-credits-back]');
+  if (back) back.addEventListener('click', showMenu);
 }
 
 function startGame() {
@@ -1999,15 +2498,15 @@ function startStoryGame() {
   storyMode = !storyDone;
   spawnMission();
   startGame();
-  if (!storyDone) showToast('FOLLOW THE GOLD MARKER — ' + objectiveInfo().title, '#ffd27a', 3.2);
-  else showToast('FREE ROAM — ENDLESS CONTRACTS', '#ffd27a');
+  if (!storyDone) showToast('FOLLOW THE GOLD MARKER  -  ' + objectiveInfo().title, '#ffd27a', 3.2);
+  else showToast('FREE ROAM  -  ENDLESS CONTRACTS', '#ffd27a');
 }
 
 function startFreeRoam() {
   storyMode = false;
   spawnMission();
   startGame();
-  showToast('FREE ROAM — ENDLESS CONTRACTS', '#ffd27a', 3);
+  showToast('FREE ROAM  -  ENDLESS CONTRACTS', '#ffd27a', 3);
 }
 
 function pauseGame() {
@@ -2036,7 +2535,7 @@ function showEnding() {
       <h1 class="logo" style="font-size:clamp(30px,8vw,54px)">THE ROAD ENDS</h1>
       <p class="tag">${region.name} · ${region.urdu}</p>
       <p class="copy title-copy">Four acts. Twelve chapters. The capital, the old city, the frontier
-        and the mountain pass — all of it behind you now. The city keeps moving; the contracts never stop.</p>
+        and the mountain pass  -  all of it behind you now. The city keeps moving; the contracts never stop.</p>
       <div class="pause-stats">
         <div class="pause-stat"><b>${missionCount}</b><span>RUNS</span></div>
         <div class="pause-stat"><b>Rs ${Math.floor(cash).toLocaleString('en-US')}</b><span>CASH</span></div>
@@ -2067,7 +2566,7 @@ function restartStory() {
   syncRegionHUD();
   spawnMission();
   renderPauseMenu('overview');
-  showToast('STORY RESET — ACT I BEGINS', '#ffd27a');
+  showToast('STORY RESET  -  ACT I BEGINS', '#ffd27a');
 }
 
 function resumeGame() {
@@ -2137,7 +2636,7 @@ function travelCardsHTML() {
     return `<button class="region-card${active ? ' active' : ''}" data-act="travel" data-region="${id}"
       style="--rc1:${c1};--rc2:${c2}">
       <b>${r.name}<small>${r.urdu}</small><em class="rc-badge">${active ? 'HERE' : done >= total ? 'CLEARED' : badge}</em></b>
-      <span class="rc-desc">${r.tag} — ${r.subtitle}</span>
+      <span class="rc-desc">${r.tag}  -  ${r.subtitle}</span>
       <div class="rc-meta">
         <span>STORY <strong>${done}/${total}</strong></span>
         <span>${ch ? ch.title : 'ACT COMPLETE'}</span>
@@ -2217,7 +2716,7 @@ function travelTo(id) {
   maybeShowActCard();
   saveGame();
 
-  showToast('WELCOME TO ' + region.name + ' — ' + region.tag.toUpperCase());
+  showToast('WELCOME TO ' + region.name + '  -  ' + region.tag.toUpperCase());
   beep(520, 0.1, 0.05, 'triangle');
   setTimeout(() => beep(700, 0.12, 0.05, 'triangle'), 110);
 }
@@ -2233,9 +2732,12 @@ function setupKeyboard() {
     }
     keys.add(e.code);
 
-    if (state === 'menu' && (e.code === 'Enter' || e.code === 'Space')) {
-      startStoryGame();
-      return;
+    if (state === 'menu') {
+      if (e.code === 'ArrowUp' || e.code === 'KeyW') { menuIndex = (menuIndex + MENU_ITEMS.length - 1) % MENU_ITEMS.length; renderMainMenu(); return; }
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') { menuIndex = (menuIndex + 1) % MENU_ITEMS.length; renderMainMenu(); return; }
+      if (e.code === 'Enter') { menuSelect(); return; }
+      if (e.code === 'Escape') { try { window.close(); } catch (err) { /* app blocks */ } return; }
+      // menu no longer starts on Space
     }
     if (state === 'dead' && e.code === 'Enter') {
       respawnGame();
@@ -2250,7 +2752,7 @@ function setupKeyboard() {
     if (e.code === 'KeyC' && state === 'playing' && !bigMapOpen) togglePhone();
     if (e.code === 'KeyL' && state === 'playing') {
       powerCut = !powerCut;
-      showToast(powerCut ? 'LOAD-SHEDDING — DARKNESS' : 'POWER RESTORED');
+      showToast(powerCut ? 'LOAD-SHEDDING  -  DARKNESS' : 'POWER RESTORED');
     }
     // in-vehicle mechanics
     if (e.code === 'BracketLeft' && state === 'playing' && mode === 'car') vehicleDriveBySide = -1;
@@ -2266,6 +2768,8 @@ function setupKeyboard() {
       showToast(st.name + ' · ' + st.genre);
       if (typeof beep === 'function') beep(radioStation === 2 ? 740 : 440 + radioStation * 80, 0.08, 0.04, 'sine');
     }
+    if (e.code === 'Comma' && state === 'playing') { itemSlot = (itemSlot + 2) % 3; }
+    if (e.code === 'Period' && state === 'playing') { itemSlot = (itemSlot + 1) % 3; }
     if (e.code === 'KeyM' && state === 'playing') toggleBigMap();
     if (e.code === 'KeyT') {
       if (state === 'playing' || state === 'paused') {
@@ -2409,7 +2913,7 @@ function setupOverlay() {
         renderWpnWheelOverlay();
       } else if (act === 'wpnGunsmith') {
         if (typeof upgradeWeapon === 'function') upgradeWeapon();
-        if (typeof showToast === 'function') showToast('WEAPON SERVICED — DARRA WORKSHOP');
+        if (typeof showToast === 'function') showToast('WEAPON SERVICED  -  DARRA WORKSHOP');
         renderWpnWheelOverlay();
       } else if (act === 'wpnClose') {
         wpnWheelOpen = false; renderWpnWheelOverlay();
@@ -2471,7 +2975,7 @@ function setupOverlay() {
       syncRegionHUD();
       spawnMission();
       startGame();
-      showToast('FREE ROAM — ENDLESS CONTRACTS', '#ffd27a', 3);
+      showToast('FREE ROAM  -  ENDLESS CONTRACTS', '#ffd27a', 3);
     } else if (act === 'title') {
       saveGame();
       showMenu();
@@ -2581,4 +3085,61 @@ function setupTouchControls() {
       if (state === 'playing') toggleBigMap();
     });
   }
+
+  /* ---- complete mobile control set ---- */
+  function pressOnce(el, fn) {
+    if (!el) return;
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      initAudio();
+      fn();
+    });
+  }
+
+  // combat
+  bindHold(document.getElementById('btnAttack'), (v) => { touchAttack = v; });
+  pressOnce(document.getElementById('btnWeapon'), () => { if (state === 'playing') toggleWeaponWheel(); });
+  pressOnce(document.getElementById('btnReload'), () => { if (typeof beginReload === 'function') beginReload(); });
+  pressOnce(document.getElementById('btnSocial'), () => { if (state === 'playing') toggleSocialWheel(); });
+  pressOnce(document.getElementById('btnPhone'), () => { if (state === 'playing') togglePhone(); });
+
+  // stealth
+  bindHold(document.getElementById('btnCover'), (v) => { touchCover = v; });
+  bindHold(document.getElementById('btnSprint'), (v) => { touchSprint = v; });
+
+  // vehicle / on-foot shared
+  pressOnce(document.getElementById('btnSteal'), () => { if (state === 'playing') toggleVehicle(); });
+  pressOnce(document.getElementById('btnHorn'), () => { if (mode === 'car') honk(); });
+  pressOnce(document.getElementById('btnUnstick'), () => { if (mode === 'car') { resetCarToRoad(); showToast('CAR RESET'); } });
+
+  // movement extra
+  bindHold(document.getElementById('btnGas'), (v) => { touchGas = v; });
+  bindHold(document.getElementById('btnBrake'), (v) => { touchBrake = v; });
+
+  // navigation + world
+  pressOnce(document.getElementById('btnTravel'), () => { if (state === 'playing') { closeBigMap(); openTravel(); } });
+  pressOnce(document.getElementById('btnPause'), () => { if (state === 'playing') pauseGame(); else if (state === 'paused') resumeGame(); });
+  pressOnce(document.getElementById('btnLoadShed'), () => { powerCut = !powerCut; showToast(powerCut ? 'LOAD-SHEDDING  -  DARKNESS' : 'POWER RESTORED'); });
+
+  // in-vehicle
+  bindHold(document.getElementById('btnDuck'), (v) => { vehicleDuck = v; });
+  pressOnce(document.getElementById('btnRadio'), () => {
+    if (mode !== 'car') return;
+    radioStation = (radioStation + 1) % RADIO_STATIONS.length;
+    const st = RADIO_STATIONS[radioStation];
+    showToast(st.name + ' · ' + st.genre);
+    if (typeof beep === 'function') beep(440 + radioStation * 80, 0.08, 0.04, 'sine');
+  });
+  bindHold(document.getElementById('btnDriveLeft'), (v) => { vehicleDriveBySide = v ? -1 : 0; });
+  bindHold(document.getElementById('btnDriveRight'), (v) => { vehicleDriveBySide = v ? 1 : 0; });
+  pressOnce(document.getElementById('btnTrunk'), () => {
+    if (typeof moveWeaponToTrunk === 'function' && typeof weaponState !== 'undefined') moveWeaponToTrunk(weaponState.selected);
+    showToast('STORE IN TRUNK');
+  });
+
+  // item pouch
+  pressOnce(document.getElementById('itemPrev'), () => { itemSlot = (itemSlot + 2) % 3; });
+  pressOnce(document.getElementById('itemNext'), () => { itemSlot = (itemSlot + 1) % 3; });
+  pressOnce(document.getElementById('btnSafeCode'), () => showToast('SAFE CODE?'));
+  pressOnce(document.getElementById('btnStaffMember'), () => { if (typeof socialAct === 'function') socialAct('greet'); });
 }
