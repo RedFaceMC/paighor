@@ -2119,6 +2119,24 @@ body.touch #touchCorners{ display:block; }
 
 .tcorner.br2{ right:10px; bottom:150px; width:38px; height:38px; font-size:16px; }
 
+/* Landscape phone: make HUD smaller */
+@media (max-height: 500px) and (orientation: landscape) {
+  #mapCluster{ bottom:8px; left:8px; width:110px; }
+  #minimap{ width:92px !important; height:92px !important; }
+  #hpBar,#stamBar,#armorBar{ width:92px; height:5px; }
+  #questBox{ top:56px; width:34vw; padding:6px 8px; }
+  #questBox span{ font-size:11px; }
+  #playerCard{ top:6px; right:8px; transform:scale(0.9); transform-origin:top right; }
+  #speedo{ right:8px; bottom:8px; transform:scale(0.85); transform-origin:bottom right; }
+  body.touch #stick{ width:100px; height:100px; left:8px; bottom:8px; }
+  body.touch #knob{ width:42px; height:42px; margin:-21px 0 0 -21px; }
+  body.touch #pads{ right:8px; bottom:8px; }
+  body.touch .pad{ min-width:50px; min-height:40px; font-size:9px; padding:6px 8px; }
+  body.touch #mapCluster{ bottom:120px; }
+  .tcorner.br2{ bottom:120px; }
+  .tcorner.tr{ top:76px; }
+}
+
 </style>
 </head>
 <body>
@@ -7633,19 +7651,30 @@ const elHint = document.getElementById('hint');
 const btnFs = document.getElementById('fsBtn');
 async function toggleFullscreenLandscape() {
   try {
-    if (document.fullscreenElement) {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
       if (screen.orientation && screen.orientation.unlock) try { screen.orientation.unlock(); } catch (e) {}
-      await document.exitFullscreen();
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
       return;
     }
     const el = document.documentElement;
     if (el.requestFullscreen) await el.requestFullscreen();
-    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+    else if (el.msRequestFullscreen) await el.msRequestFullscreen();
     // Try to lock landscape on phones (works after fullscreen on supported browsers)
-    if (screen.orientation && screen.orientation.lock) {
-      try { await screen.orientation.lock('landscape'); } catch (e) { /* not supported */ }
+    const lock = screen.orientation && screen.orientation.lock ? screen.orientation.lock.bind(screen.orientation) : null;
+    if (lock) {
+      let ok = false;
+      for (const mode of ['landscape', 'landscape-primary', 'landscape-secondary']) {
+        try { await lock(mode); ok = true; break; } catch (e) {}
+      }
+      if (!ok) showToast('Rotate phone to landscape / افقی کریں', '#ffd27a', 2.2);
+    } else {
+      showToast('Rotate phone to landscape / افقی کریں', '#ffd27a', 2.2);
     }
-  } catch (e) { /* ignore */ }
+  } catch (e) {
+    try { showToast('Rotate phone to landscape', '#ffd27a', 2.0); } catch (e2) {}
+  }
 }
 if (btnFs) {
   btnFs.addEventListener('click', () => { toggleFullscreenLandscape(); });

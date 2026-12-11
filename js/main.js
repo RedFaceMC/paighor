@@ -196,19 +196,30 @@ const elHint = document.getElementById('hint');
 const btnFs = document.getElementById('fsBtn');
 async function toggleFullscreenLandscape() {
   try {
-    if (document.fullscreenElement) {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
       if (screen.orientation && screen.orientation.unlock) try { screen.orientation.unlock(); } catch (e) {}
-      await document.exitFullscreen();
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
       return;
     }
     const el = document.documentElement;
     if (el.requestFullscreen) await el.requestFullscreen();
-    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+    else if (el.msRequestFullscreen) await el.msRequestFullscreen();
     // Try to lock landscape on phones (works after fullscreen on supported browsers)
-    if (screen.orientation && screen.orientation.lock) {
-      try { await screen.orientation.lock('landscape'); } catch (e) { /* not supported */ }
+    const lock = screen.orientation && screen.orientation.lock ? screen.orientation.lock.bind(screen.orientation) : null;
+    if (lock) {
+      let ok = false;
+      for (const mode of ['landscape', 'landscape-primary', 'landscape-secondary']) {
+        try { await lock(mode); ok = true; break; } catch (e) {}
+      }
+      if (!ok) showToast('Rotate phone to landscape / افقی کریں', '#ffd27a', 2.2);
+    } else {
+      showToast('Rotate phone to landscape / افقی کریں', '#ffd27a', 2.2);
     }
-  } catch (e) { /* ignore */ }
+  } catch (e) {
+    try { showToast('Rotate phone to landscape', '#ffd27a', 2.0); } catch (e2) {}
+  }
 }
 if (btnFs) {
   btnFs.addEventListener('click', () => { toggleFullscreenLandscape(); });
